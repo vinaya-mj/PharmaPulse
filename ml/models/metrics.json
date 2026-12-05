@@ -1,0 +1,103 @@
+{
+  "data_basis": "SYNTHETIC demonstration data (seed 42, 540 days, 8 medicines)",
+  "split": "chronological: first 80% train (with H-day gap), last 20% test",
+  "metrics_are_means_over_medicines": true,
+  "horizons": {
+    "7": {
+      "naive_last_period": {
+        "mean_mae": 17.69,
+        "mean_rmse": 22.79,
+        "mean_wape": 0.152,
+        "times_best": 0
+      },
+      "moving_avg_28d": {
+        "mean_mae": 15.63,
+        "mean_rmse": 20.62,
+        "mean_wape": 0.1365,
+        "times_best": 4
+      },
+      "ridge": {
+        "mean_mae": 21.16,
+        "mean_rmse": 25.41,
+        "mean_wape": 0.1863,
+        "times_best": 3
+      },
+      "random_forest": {
+        "mean_mae": 23.35,
+        "mean_rmse": 28.9,
+        "mean_wape": 0.2083,
+        "times_best": 0
+      },
+      "gradient_boosting": {
+        "mean_mae": 23.22,
+        "mean_rmse": 28.47,
+        "mean_wape": 0.2051,
+        "times_best": 1
+      }
+    },
+    "15": {
+      "naive_last_period": {
+        "mean_mae": 32.85,
+        "mean_rmse": 41.13,
+        "mean_wape": 0.1346,
+        "times_best": 0
+      },
+      "moving_avg_28d": {
+        "mean_mae": 30.6,
+        "mean_rmse": 37.58,
+        "mean_wape": 0.1259,
+        "times_best": 3
+      },
+      "ridge": {
+        "mean_mae": 39.47,
+        "mean_rmse": 44.78,
+        "mean_wape": 0.1635,
+        "times_best": 3
+      },
+      "random_forest": {
+        "mean_mae": 32.94,
+        "mean_rmse": 39.1,
+        "mean_wape": 0.1434,
+        "times_best": 1
+      },
+      "gradient_boosting": {
+        "mean_mae": 32.86,
+        "mean_rmse": 38.63,
+        "mean_wape": 0.1431,
+        "times_best": 1
+      }
+    },
+    "30": {
+      "naive_last_period": {
+        "mean_mae": 60.05,
+        "mean_rmse": 69.51,
+        "mean_wape": 0.1212,
+        "times_best": 1
+      },
+      "moving_avg_28d": {
+        "mean_mae": 60.0,
+        "mean_rmse": 69.8,
+        "mean_wape": 0.1214,
+        "times_best": 2
+      },
+      "ridge": {
+        "mean_mae": 67.06,
+        "mean_rmse": 74.32,
+        "mean_wape": 0.1438,
+        "times_best": 0
+      },
+      "random_forest": {
+        "mean_mae": 61.7,
+        "mean_rmse": 68.78,
+        "mean_wape": 0.13,
+        "times_best": 0
+      },
+      "gradient_boosting": {
+        "mean_mae": 60.28,
+        "mean_rmse": 66.55,
+        "mean_wape": 0.1279,
+        "times_best": 5
+      }
+    }
+  }
+}
