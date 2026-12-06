@@ -198,6 +198,11 @@ class SQLiteCollection:
             cols = [r["name"] for r in cursor.fetchall()]
 
             data = {k: self._serialize_val(v) for k, v in doc.items() if k != "_id" and k in cols}
+            if not data:
+                class InsertResult:
+                    def __init__(self, iid):
+                        self.inserted_id = iid
+                return InsertResult(doc.get("id"))
             col_names = ", ".join(data.keys())
             placeholders = ", ".join(["?"] * len(data))
             sql = f"INSERT INTO {self.table_name} ({col_names}) VALUES ({placeholders})"
