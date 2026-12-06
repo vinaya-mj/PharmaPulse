@@ -11,6 +11,16 @@ logger = logging.getLogger(__name__)
 
 
 def send_smtp_email(to_email: str, subject: str, body_text: str, body_html: str | None = None) -> bool:
+    brevo_key = (settings.BREVO_API_KEY or "").strip().strip('"').strip("'")
+    resend_key = (settings.RESEND_API_KEY or "").strip().strip('"').strip("'")
+    if brevo_key or resend_key:
+        try:
+            from app.services.email_service import _send_via_https_api
+            return _send_via_https_api(to_email, subject, body_text, body_html or f"<p>{body_text}</p>")
+        except Exception as e:
+            logger.warning(f"Failed to send notification email via HTTPS API to {to_email}: {e}")
+            return False
+
     smtp_host = settings.effective_smtp_host
     smtp_port = settings.effective_smtp_port
     smtp_user = settings.effective_smtp_user

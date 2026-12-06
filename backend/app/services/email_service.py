@@ -17,11 +17,16 @@ logger = logging.getLogger("pharmapulse.email")
 
 def _send_via_https_api(to_email: str, subject: str, body_text: str, body_html: str) -> bool:
     """Send email over HTTPS (port 443) via Brevo or Resend when SMTP ports are blocked."""
-    brevo_key = (settings.BREVO_API_KEY or "").strip()
-    resend_key = (settings.RESEND_API_KEY or "").strip()
+    brevo_key = (settings.BREVO_API_KEY or "").strip().strip('"').strip("'")
+    resend_key = (settings.RESEND_API_KEY or "").strip().strip('"').strip("'")
     sender_email = settings.effective_smtp_user or "noreply@pharmapulse.health"
 
     if brevo_key:
+        if brevo_key.startswith("xsmtpsib-"):
+            raise ValueError(
+                "BREVO_API_KEY is a Brevo SMTP key (xsmtpsib-...) instead of a Brevo v3 REST API key (xkeysib-...). "
+                "Generate an API key under Brevo -> SMTP & API -> API Keys."
+            )
         payload = json.dumps({
             "sender": {"name": "PharmaPulse Security", "email": sender_email},
             "to": [{"email": to_email}],
@@ -194,7 +199,10 @@ def send_otp_email(to_email: str, otp: str, purpose: str = "registration") -> bo
     masked_recipient = _mask_email(clean_email)
 
     # Check HTTPS API providers first (port 443, works on Render Free Tier where SMTP ports are blocked)
-    has_https_provider = bool((settings.BREVO_API_KEY or "").strip() or (settings.RESEND_API_KEY or "").strip())
+    has_https_provider = bool(
+        (settings.BREVO_API_KEY or "").strip().strip('"').strip("'")
+        or (settings.RESEND_API_KEY or "").strip().strip('"').strip("'")
+    )
 
     # If SMTP credentials and HTTPS providers are missing, check DEV_MOCK_OTP
     if (not smtp_user or not smtp_pass) and not has_https_provider:
@@ -242,13 +250,25 @@ def send_otp_email(to_email: str, otp: str, purpose: str = "registration") -> bo
             if _send_via_https_api(clean_email, subject, body_text, body_html):
                 logger.info(f"Successfully dispatched OTP email via HTTPS API to {masked_recipient}")
                 return True
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="HTTPS email API returned a non-success response.",
+            )
+        except HTTPException:
+            raise
+        except urllib.error.HTTPError as http_err:
+            err_body = http_err.read().decode("utf-8", "ignore")
+            logger.error(f"HTTPS email API HTTP {http_err.code} for {masked_recipient}: {err_body}")
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Email API delivery failed (HTTP {http_err.code}): {err_body}",
+            )
         except Exception as api_err:
-            logger.warning(f"HTTPS email API dispatch failed for {masked_recipient}: {api_err}")
-            if not smtp_user or not smtp_pass:
-                raise HTTPException(
-                    status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail=f"Email API delivery failed: {api_err}",
-                )
+            logger.error(f"HTTPS email API dispatch failed for {masked_recipient}: {api_err}")
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Email API delivery failed: {api_err}",
+            )
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
