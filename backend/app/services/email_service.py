@@ -1,7 +1,10 @@
 import html
+import json
 import logging
 import smtplib
 import ssl
+import urllib.error
+import urllib.request
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr, formatdate, make_msgid
@@ -10,6 +13,57 @@ from fastapi import HTTPException, status
 from app.core.config import settings
 
 logger = logging.getLogger("pharmapulse.email")
+
+
+def _send_via_https_api(to_email: str, subject: str, body_text: str, body_html: str) -> bool:
+    """Send email over HTTPS (port 443) via Brevo or Resend when SMTP ports are blocked."""
+    brevo_key = (settings.BREVO_API_KEY or "").strip()
+    resend_key = (settings.RESEND_API_KEY or "").strip()
+    sender_email = settings.effective_smtp_user or "noreply@pharmapulse.health"
+
+    if brevo_key:
+        payload = json.dumps({
+            "sender": {"name": "PharmaPulse Security", "email": sender_email},
+            "to": [{"email": to_email}],
+            "subject": subject,
+            "htmlContent": body_html,
+            "textContent": body_text,
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.brevo.com/v3/smtp/email",
+            data=payload,
+            headers={
+                "api-key": brevo_key,
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return 200 <= resp.status < 300
+
+    if resend_key:
+        from_addr = settings.effective_smtp_from or "PharmaPulse Security <onboarding@resend.dev>"
+        payload = json.dumps({
+            "from": from_addr,
+            "to": [to_email],
+            "subject": subject,
+            "html": body_html,
+            "text": body_text,
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {resend_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return 200 <= resp.status < 300
+
+    return False
 
 
 def _mask_email(val: str | None) -> str:
@@ -139,8 +193,11 @@ def send_otp_email(to_email: str, otp: str, purpose: str = "registration") -> bo
     masked_user = _mask_email(smtp_user)
     masked_recipient = _mask_email(clean_email)
 
-    # If SMTP credentials are missing, check if DEV_MOCK_OTP is explicitly enabled for offline dev
-    if not smtp_user or not smtp_pass:
+    # Check HTTPS API providers first (port 443, works on Render Free Tier where SMTP ports are blocked)
+    has_https_provider = bool((settings.BREVO_API_KEY or "").strip() or (settings.RESEND_API_KEY or "").strip())
+
+    # If SMTP credentials and HTTPS providers are missing, check DEV_MOCK_OTP
+    if (not smtp_user or not smtp_pass) and not has_https_provider:
         if settings.DEV_MOCK_OTP:
             logger.info(f"[DEV_MOCK_OTP] Mock OTP generated for {masked_recipient} (purpose={purpose})")
             return True
@@ -180,6 +237,19 @@ def send_otp_email(to_email: str, otp: str, purpose: str = "registration") -> bo
     )
     body_html = generate_otp_email_html(otp, purpose)
 
+    if has_https_provider:
+        try:
+            if _send_via_https_api(clean_email, subject, body_text, body_html):
+                logger.info(f"Successfully dispatched OTP email via HTTPS API to {masked_recipient}")
+                return True
+        except Exception as api_err:
+            logger.warning(f"HTTPS email API dispatch failed for {masked_recipient}: {api_err}")
+            if not smtp_user or not smtp_pass:
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail=f"Email API delivery failed: {api_err}",
+                )
+
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
     msg["From"] = formataddr(("PharmaPulse Security", smtp_user))
@@ -192,37 +262,46 @@ def send_otp_email(to_email: str, otp: str, purpose: str = "registration") -> bo
     msg.attach(MIMEText(body_text, "plain", "utf-8"))
     msg.attach(MIMEText(body_html, "html", "utf-8"))
 
-    # 1. Establish TCP Connection (Timeout: 20 seconds)
+    # 1. Establish TCP Connection (Timeout: 20 seconds), with port 465 SSL fallback
+    use_ssl_465 = False
     try:
         logger.info(f"Connecting to Gmail SMTP server {smtp_host}:{smtp_port}...")
-        server = smtplib.SMTP(smtp_host, smtp_port, timeout=20)
+        server = smtplib.SMTP(smtp_host, smtp_port, timeout=15)
         server.ehlo()
     except (smtplib.SMTPConnectError, TimeoutError, OSError) as conn_err:
-        logger.error(f"TCP connection failed to {smtp_host}:{smtp_port}: {conn_err}")
-        raise HTTPException(
-            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            detail=(
-                f"Could not connect to Gmail SMTP server ({smtp_host}:{smtp_port}). "
-                "Please verify server internet access and ensure outbound port 587 is not blocked by a firewall or ISP."
-            ),
-        )
-
-    # 2. Upgrade to TLS with Secure SSL Context
-    try:
-        logger.info(f"Negotiating STARTTLS with {smtp_host}:{smtp_port}...")
-        ssl_context = ssl.create_default_context()
-        server.starttls(context=ssl_context)
-        server.ehlo()
-    except Exception as tls_err:
-        logger.error(f"STARTTLS upgrade failed with {smtp_host}: {tls_err}")
+        logger.warning(f"Port {smtp_port} failed ({conn_err}); trying SSL port 465...")
         try:
-            server.close()
-        except Exception:
-            pass
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"TLS encryption failed with Gmail SMTP server ({smtp_host}). Error: {str(tls_err)}",
-        )
+            server = smtplib.SMTP_SSL(smtp_host, 465, timeout=15, context=ssl.create_default_context())
+            server.ehlo()
+            use_ssl_465 = True
+        except Exception as ssl_err:
+            logger.error(f"TCP connection failed to {smtp_host}:{smtp_port} and 465: {ssl_err}")
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail=(
+                    f"Could not connect to Gmail SMTP server ({smtp_host}:{smtp_port}/465). "
+                    "Outbound SMTP ports may be blocked on this hosting tier. "
+                    "Configure BREVO_API_KEY or RESEND_API_KEY (HTTPS port 443) for Render Free Tier."
+                ),
+            )
+
+    # 2. Upgrade to TLS with Secure SSL Context (skip if already connected via SMTP_SSL 465)
+    if not use_ssl_465:
+        try:
+            logger.info(f"Negotiating STARTTLS with {smtp_host}:{smtp_port}...")
+            ssl_context = ssl.create_default_context()
+            server.starttls(context=ssl_context)
+            server.ehlo()
+        except Exception as tls_err:
+            logger.error(f"STARTTLS upgrade failed with {smtp_host}: {tls_err}")
+            try:
+                server.close()
+            except Exception:
+                pass
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"TLS encryption failed with Gmail SMTP server ({smtp_host}). Error: {str(tls_err)}",
+            )
 
     # 3. SMTP Authentication
     try:

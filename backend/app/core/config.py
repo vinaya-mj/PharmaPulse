@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     GMAIL_APP_PASSWORD: str | None = Field(default=None, validation_alias="GMAIL_APP_PASSWORD")
     GMAIL_USER: str | None = Field(default=None, validation_alias="GMAIL_USER")
     SMTP_FROM: str | None = Field(default=None)
+    RESEND_API_KEY: str | None = Field(default=None, validation_alias="RESEND_API_KEY")
+    BREVO_API_KEY: str | None = Field(default=None, validation_alias="BREVO_API_KEY")
     DEV_MOCK_OTP: bool = Field(default=False, validation_alias="DEV_MOCK_OTP")
 
     # AI Model Configuration (Google Gemini / OpenAI)
