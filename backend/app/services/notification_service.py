@@ -11,24 +11,28 @@ logger = logging.getLogger(__name__)
 
 
 def send_smtp_email(to_email: str, subject: str, body_text: str, body_html: str | None = None) -> bool:
-    if not settings.SMTP_HOST or not settings.SMTP_USER:
+    smtp_host = settings.effective_smtp_host
+    smtp_port = settings.effective_smtp_port
+    smtp_user = settings.effective_smtp_user
+    smtp_pass = settings.effective_smtp_pass
+    smtp_from = settings.effective_smtp_from
+    if not smtp_host or not smtp_user or not smtp_pass:
         # SMTP not configured - silent success in dev/demo mode
         return False
     try:
         msg = MIMEMultipart("alternative")
         msg["Subject"] = subject
-        msg["From"] = settings.SMTP_FROM
+        msg["From"] = smtp_from
         msg["To"] = to_email
 
         msg.attach(MIMEText(body_text, "plain"))
         if body_html:
             msg.attach(MIMEText(body_html, "html"))
 
-        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=10) as server:
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
             server.starttls()
-            if settings.SMTP_PASS:
-                server.login(settings.SMTP_USER, settings.SMTP_PASS)
-            server.sendmail(settings.SMTP_FROM, [to_email], msg.as_string())
+            server.login(smtp_user, smtp_pass)
+            server.sendmail(smtp_user, [to_email], msg.as_string())
         return True
     except Exception as e:
         logger.warning(f"Failed to send email to {to_email}: {e}")

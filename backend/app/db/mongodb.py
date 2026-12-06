@@ -455,12 +455,20 @@ class MongoDBManager:
                 logger.info("Successfully connected to MongoDB Atlas.")
 
                 # Ensure essential indexes
-                try:
-                    await cls.db["users"].create_index("id", unique=True)
-                    await cls.db["users"].create_index("email", unique=True)
-                    await cls.db["pharmacies"].create_index("id", unique=True)
-                except Exception:
-                    pass
+                for col_name, idx_spec, idx_kwargs in [
+                    ("users", "id", {"unique": True}),
+                    ("users", "email", {"unique": True}),
+                    ("pharmacies", "id", {"unique": True}),
+                    ("email_verifications", [("email", 1), ("purpose", 1)], {}),
+                    ("notifications", [("user_id", 1), ("panel", 1)], {}),
+                    ("medicine_batches", [("pharmacy_id", 1), ("medicine_id", 1)], {}),
+                    ("customer_requests", [("customer_id", 1), ("pharmacy_id", 1)], {}),
+                    ("support_tickets", "ticket_id", {"unique": True, "sparse": True}),
+                ]:
+                    try:
+                        await cls.db[col_name].create_index(idx_spec, **idx_kwargs)
+                    except Exception:
+                        pass
                 return
             except Exception as e:
                 logger.warning(
