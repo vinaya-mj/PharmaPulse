@@ -262,6 +262,10 @@ class SQLiteCollection:
                 self.modified_count = mc
         return UpdateResult(modified_count)
 
+    async def find_one_and_update(self, filter_query: dict, update: dict, upsert: bool = False, return_document=None) -> Any:
+        await self.update_one(filter_query, update, upsert=upsert)
+        return await self.find_one(filter_query)
+
     async def update_many(self, filter_query: dict, update: dict, upsert: bool = False) -> Any:
         docs = await self.find(filter_query).to_list()
         mc = 0

@@ -59,10 +59,12 @@ app.include_router(support.router)
 
 @app.get("/api/health")
 async def health():
-    mongo_status = "connected" if MongoDBManager.db is not None else "disconnected"
+    mongo_status = "connected" if MongoDBManager.is_connected else (
+        "fallback_sqlite" if MongoDBManager.is_fallback else "disconnected"
+    )
     return {
         "status": "ok",
-        "database": "MongoDB Atlas",
+        "database": "MongoDB Atlas" if MongoDBManager.is_connected else "SQLite Fallback",
         "mongodb_status": mongo_status,
         "system": "PharmaPulse – AI-Based Medicine Shortage Prediction & Expiry Reduction System",
         "version": "2.0.0"
