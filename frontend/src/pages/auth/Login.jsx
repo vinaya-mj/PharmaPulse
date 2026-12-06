@@ -191,6 +191,8 @@ export const Login = () => {
         }
       } else if (typeof detail === 'string') {
         setError(detail);
+      } else if (!err.response || err.response.status === 404 || err.response.status >= 500) {
+        setError('Unable to reach the PharmaPulse server. Please try again in a moment.');
       } else {
         setError('Invalid email or password. Please try again.');
       }
