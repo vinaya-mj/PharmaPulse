@@ -56,31 +56,29 @@ export const RegionalSupplyAnalysis = () => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="bg-gradient-to-r from-navy-950 via-slate-900 to-navy-950 text-white rounded-3xl p-6 sm:p-8 border border-white/10 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
-        <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded-full text-xs font-bold mb-3">
-            <BarChart3 className="w-3.5 h-3.5 text-blue-400" />
-            Supply vs Demand Equilibrium
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,43,77,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#DDF5EE] text-[#066671] border border-[#B5E8DD] rounded-full text-[12px] font-semibold mb-2.5">
+            <BarChart3 className="w-3.5 h-3.5 text-[#087F8C]" />
+            <span>Supply vs Demand Equilibrium</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+          <h1 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#172B4D]">
             Regional Supply vs Demand Analysis
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm mt-1.5 leading-relaxed">
+          <p className="text-[#697586] text-[13px] sm:text-[14px] mt-1 leading-relaxed">
             Compares on-hand regional inventory against multi-horizon consumption demands. Identifies supply deficit zones and surplus hubs to guide inter-district rebalancing transfers.
           </p>
         </div>
 
-        <div className="relative z-10 flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={() => navigate('/admin/transfers')}
-            className="px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+            className="px-4 h-10 bg-[#087F8C] hover:bg-[#066671] text-white rounded-lg text-[13px] font-semibold transition-colors shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <ArrowRightLeft className="w-4 h-4" />
             <span>Manage Stock Transfers</span>
           </button>
         </div>
-
-        <div className="absolute right-0 top-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {/* Summary KPI Cards */}

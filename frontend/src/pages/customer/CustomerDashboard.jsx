@@ -80,112 +80,105 @@ export const CustomerDashboard = () => {
 
   return (
     <div className="space-y-6">
-      {/* Hero Welcome Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
-        <div className="relative z-10 max-w-3xl space-y-3">
+      {/* Clean Healthcare Welcome & Prominent Medicine Search */}
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-6 sm:p-8 shadow-[0_1px_2px_rgba(23,43,77,0.04)]">
+        <div className="max-w-3xl space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/20 border border-emerald-500/40 rounded-full text-xs font-bold text-emerald-300">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#DDF5EE] border border-[#B5E8DD] rounded-full text-[12px] font-semibold text-[#066671]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#087F8C]" />
               <span>PharmaPulse Live Pharmacy Stock Network</span>
             </div>
             <button
               type="button"
               onClick={() => setTutorialOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-full text-xs font-bold text-emerald-300 hover:text-white transition-all shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 h-8 bg-[#F7F9FC] hover:bg-[#EDF9F8] border border-[#E5EAF0] rounded-lg text-[12px] font-semibold text-[#172B4D] transition-colors cursor-pointer"
               title="Watch Customer Tutorial"
             >
-              <Film className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Watch Customer Tutorial</span>
+              <Film className="w-3.5 h-3.5 text-[#087F8C]" />
+              <span>Watch Tutorial</span>
             </button>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-            Welcome back, {user?.full_name || 'Patient'}!
+          <h1 className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[#172B4D]">
+            Welcome back, {user?.full_name || 'Patient'}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Real-time medicine catalogue directly connected to verified pharmacy inventories. Find live stock, compare proximity, and reserve medications to prevent stockouts.
+          <p className="text-[14px] text-[#697586] leading-relaxed">
+            Search verified pharmacy inventories in real time, compare prices and generic alternatives, and reserve medicines for pickup.
           </p>
 
-          {/* Quick Search Input */}
-          <form onSubmit={handleQuickSearch} className="pt-2 flex flex-col sm:flex-row gap-2 max-w-xl">
+          {/* Prominent Search Bar */}
+          <form onSubmit={handleQuickSearch} className="pt-2 flex flex-col sm:flex-row gap-2.5 max-w-2xl">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#697586] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search any brand, generic formula, or category..."
-                className="w-full pl-10 pr-4 py-3 bg-white/10 hover:bg-white/15 focus:bg-white focus:text-navy-950 border border-white/20 rounded-2xl text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all font-semibold"
+                className="w-full h-11 pl-10 pr-4 bg-[#F7F9FC] focus:bg-white border border-[#E5EAF0] rounded-xl text-[14px] text-[#202938] placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#087F8C]/20 focus:border-[#087F8C] transition-colors"
               />
             </div>
             <button
               type="submit"
-              className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-emerald-900/40 transition-all flex items-center justify-center gap-2 cursor-pointer flex-shrink-0"
+              className="px-5 h-11 bg-[#087F8C] hover:bg-[#066671] text-white rounded-xl text-[14px] font-semibold shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer flex-shrink-0"
             >
               <span>{t('menu.searchMedicines', 'Search Medicine')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
         </div>
-
-        {/* Decorative background glow */}
-        <div className="absolute right-0 top-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
       </div>
 
-      {/* Quick Action Grid (Distinct, High-Value Shortcuts) */}
+      {/* Quick Action Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <Link
           to="/customer/prescription-analyzer"
-          className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xs hover:shadow-md card-hover group flex flex-col justify-between"
+          className="bg-white p-4 sm:p-5 rounded-xl border border-[#E5EAF0] shadow-[0_1px_2px_rgba(23,43,77,0.04)] hover:border-[#087F8C]/50 transition-colors group flex flex-col justify-between"
         >
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 mb-3 group-hover:scale-110 transition-transform">
+          <div className="w-10 h-10 rounded-lg bg-[#DDF5EE] flex items-center justify-center text-[#087F8C] mb-3">
             <Stethoscope className="w-5 h-5" />
           </div>
           <div>
-            <div className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded mb-1 border border-emerald-200">
-              <Sparkles className="w-2.5 h-2.5" />
-              <span>AI OCR</span>
-            </div>
-            <h3 className="font-bold text-navy-900 text-xs sm:text-sm">Prescription Analyzer</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">Scan & explain doctor scripts</p>
+            <h3 className="font-bold text-[#172B4D] text-[14px]">Prescription Analyzer</h3>
+            <p className="text-[12px] text-[#697586] mt-0.5">Scan & verify prescriptions</p>
           </div>
         </Link>
 
         <Link
           to="/search"
-          className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xs hover:shadow-md card-hover group flex flex-col justify-between"
+          className="bg-white p-4 sm:p-5 rounded-xl border border-[#E5EAF0] shadow-[0_1px_2px_rgba(23,43,77,0.04)] hover:border-[#087F8C]/50 transition-colors group flex flex-col justify-between"
         >
-          <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 mb-3 group-hover:scale-110 transition-transform">
+          <div className="w-10 h-10 rounded-lg bg-[#DDF5EE] flex items-center justify-center text-[#087F8C] mb-3">
             <Search className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-navy-900 text-xs sm:text-sm">Search Medicines</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">Find live pharmacy stock</p>
+            <h3 className="font-bold text-[#172B4D] text-[14px]">Search Medicines</h3>
+            <p className="text-[12px] text-[#697586] mt-0.5">Find live pharmacy stock</p>
           </div>
         </Link>
 
         <Link
           to="/customer/nearby"
-          className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xs hover:shadow-md card-hover group flex flex-col justify-between"
+          className="bg-white p-4 sm:p-5 rounded-xl border border-[#E5EAF0] shadow-[0_1px_2px_rgba(23,43,77,0.04)] hover:border-[#087F8C]/50 transition-colors group flex flex-col justify-between"
         >
-          <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600 mb-3 group-hover:scale-110 transition-transform">
+          <div className="w-10 h-10 rounded-lg bg-[#EEF2F8] flex items-center justify-center text-[#172B4D] mb-3">
             <MapPin className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-navy-900 text-xs sm:text-sm">Nearby Stores</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">Licensed partner stores</p>
+            <h3 className="font-bold text-[#172B4D] text-[14px]">Nearby Stores</h3>
+            <p className="text-[12px] text-[#697586] mt-0.5">Licensed partner stores</p>
           </div>
         </Link>
 
         <Link
           to="/my-requests"
-          className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xs hover:shadow-md card-hover group flex flex-col justify-between"
+          className="bg-white p-4 sm:p-5 rounded-xl border border-[#E5EAF0] shadow-[0_1px_2px_rgba(23,43,77,0.04)] hover:border-[#087F8C]/50 transition-colors group flex flex-col justify-between"
         >
-          <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 mb-3 group-hover:scale-110 transition-transform">
+          <div className="w-10 h-10 rounded-lg bg-[#EEF2F8] flex items-center justify-center text-[#172B4D] mb-3">
             <QrCode className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-navy-900 text-xs sm:text-sm">Pickup Holds & QR</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">Dispensary pickup passes</p>
+            <h3 className="font-bold text-[#172B4D] text-[14px]">Pickup Holds & QR</h3>
+            <p className="text-[12px] text-[#697586] mt-0.5">Dispensary pickup passes</p>
           </div>
         </Link>
       </div>

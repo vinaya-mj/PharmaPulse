@@ -48,16 +48,16 @@ export const PublicNavbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E5EAF0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-18">
+        <div className="flex items-center justify-between h-16">
           {/* Brand Logo: [ Circular Icon ] PharmaPulse */}
           <Link to="/" className="flex items-center gap-3 group focus:outline-none" data-navbar-logo="true">
-            <Logo size="md" showText={true} textClass="text-slate-900" pulseColor="text-emerald-600" isNavbarLogo={true} />
+            <Logo size="md" showText={true} textClass="text-[#172B4D]" pulseColor="text-[#087F8C]" isNavbarLogo={true} />
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
+          <nav className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => {
               const isActive = location.pathname === link.path;
               return (
@@ -65,10 +65,10 @@ export const PublicNavbar = () => {
                   key={link.path}
                   to={link.path}
                   onClick={() => handleLinkClick(link.path)}
-                  className={`px-3 py-2 text-sm font-semibold rounded-xl transition-all duration-150 ${
+                  className={`px-3 py-2 text-[14px] font-medium rounded-lg transition-colors duration-150 ${
                     isActive
-                      ? 'text-emerald-700 bg-emerald-50'
-                      : 'text-slate-600 hover:text-emerald-600 hover:bg-slate-50'
+                      ? 'text-[#087F8C] bg-[#EDF9F8] font-semibold'
+                      : 'text-[#697586] hover:text-[#172B4D] hover:bg-[#F7F9FC]'
                   }`}
                 >
                   {link.name}
@@ -78,13 +78,13 @@ export const PublicNavbar = () => {
           </nav>
 
           {/* Right Header Actions */}
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2.5">
             <LanguageSelector />
 
             {isAuthenticated ? (
               <Link
                 to={getDashboardLink()}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 rounded-xl shadow-md shadow-emerald-600/20 hover:shadow-lg transition-all"
+                className="inline-flex items-center gap-2 px-4 h-9 text-[13px] font-semibold text-white bg-[#087F8C] hover:bg-[#066671] rounded-lg shadow-xs transition-colors"
               >
                 <LayoutDashboard className="w-4 h-4" />
                 <span>{t('nav.goToDashboard', 'Go to Dashboard')}</span>
@@ -94,13 +94,13 @@ export const PublicNavbar = () => {
               <div className="flex items-center gap-2">
                 <Link
                   to="/login"
-                  className="px-3.5 py-2 text-xs font-bold text-slate-700 hover:text-emerald-700 hover:bg-slate-100/80 rounded-xl transition-colors border border-slate-200"
+                  className="inline-flex items-center px-3.5 h-9 text-[13px] font-semibold text-[#202938] hover:text-[#172B4D] hover:bg-[#F7F9FC] rounded-lg transition-colors border border-[#E5EAF0] bg-white"
                 >
                   {t('nav.login', 'Sign In')}
                 </Link>
                 <Link
-                  to="/login"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm hover:shadow-md transition-all duration-150"
+                  to="/register"
+                  className="inline-flex items-center gap-1.5 px-4 h-9 text-[13px] font-semibold text-white bg-[#087F8C] hover:bg-[#066671] rounded-lg shadow-xs transition-colors"
                 >
                   <span>{t('nav.getStarted', 'Get Started')}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -159,9 +159,9 @@ export const PublicNavbar = () => {
                   {t('nav.login', 'Sign In')}
                 </Link>
                 <Link
-                  to="/login"
+                  to="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center py-2 text-xs font-bold text-white bg-emerald-600 rounded-xl shadow-sm"
+                  className="flex items-center justify-center py-2 text-xs font-semibold text-white bg-[#087F8C] rounded-lg"
                 >
                   {t('nav.getStarted', 'Get Started')}
                 </Link>

@@ -4,13 +4,26 @@
 @import "leaflet/dist/leaflet.css";
 
 @layer base {
+  html,
   body {
-    background-color: #f8fafc;
-    color: #0f172a;
-    font-family: 'Plus Jakarta Sans', 'Inter', 'Nirmala UI', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  body {
+    background-color: #F7F9FC;
+    color: #202938;
+    font-family: 'Inter', 'Manrope', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Manrope', 'Plus Jakarta Sans', 'Inter', sans-serif;
+    letter-spacing: -0.015em;
   }
 }
 

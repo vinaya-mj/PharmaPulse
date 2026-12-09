@@ -297,28 +297,28 @@ export const InvoiceOCR = () => {
   return (
     <div className="space-y-6 font-sans">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,43,77,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full text-xs font-bold mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-            <span>High-Capacity Prescription & Ingestion OCR (Up to 250 MB)</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#DDF5EE] text-[#066671] border border-[#B5E8DD] rounded-full text-[12px] font-semibold mb-2.5">
+            <Sparkles className="w-3.5 h-3.5 text-[#087F8C]" />
+            <span>High-Capacity Prescription &amp; Ingestion OCR (Up to 250 MB)</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-            Pharmacy OCR & Prescription Analysis
+          <h1 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#172B4D]">
+            Pharmacy OCR &amp; Prescription Analysis
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm mt-1.5 max-w-2xl leading-relaxed">
+          <p className="text-[#697586] text-[13px] sm:text-[14px] mt-1 max-w-2xl leading-relaxed">
             Upload doctor prescriptions to analyze prescribed medications, automatically cross-check against your pharmacy's live stock, detect shortages, and inspect supplier invoices.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start md:self-auto">
+        <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
           <button
             type="button"
             onClick={fetchPrescriptionDocuments}
-            className="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-xl border border-white/15 transition-all flex items-center gap-1.5"
+            className="px-3.5 h-10 bg-[#F7F9FC] hover:bg-[#EDF9F8] text-[#172B4D] text-[13px] font-semibold rounded-lg border border-[#E5EAF0] transition-colors flex items-center gap-1.5 cursor-pointer"
             title="Refresh Document History"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loadingHistory ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#087F8C] ${loadingHistory ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
           </button>
         </div>

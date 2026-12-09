@@ -75,35 +75,35 @@ export const RegisterCustomer = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-6xl w-full mx-auto flex items-center justify-between">
-        <Logo size="lg" variant="auth" showText={true} textClass="text-white" pulseColor="text-emerald-400" />
+    <div className="min-h-screen bg-[#F7F9FC] text-[#202938] flex flex-col justify-between pb-10 font-sans">
+      <header className="bg-white border-b border-[#E5EAF0] px-4 sm:px-8 h-16 flex items-center justify-between">
+        <Logo size="md" showText={true} textClass="text-[#172B4D]" pulseColor="text-[#087F8C]" isNavbarLogo={true} />
         <div className="flex items-center gap-3">
           <Link
-            to="/login?panel=customer"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-slate-200 border border-white/20 rounded-xl text-xs font-bold shadow-sm"
+            to="/login"
+            className="inline-flex items-center gap-1.5 px-3.5 h-9 bg-white hover:bg-[#F7F9FC] text-[#172B4D] border border-[#E5EAF0] rounded-lg text-[13px] font-semibold transition-colors"
           >
             <span>Sign In</span>
           </Link>
-          <LanguageSelector variant="dark" />
+          <LanguageSelector />
         </div>
-      </div>
+      </header>
 
-      <div className="sm:mx-auto sm:w-full sm:max-w-md my-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md my-8 px-4">
         <div className="text-center mb-6">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-500/20 border border-blue-400/30 text-blue-200 rounded-full text-xs font-bold mb-3">
-            <User className="w-3.5 h-3.5 text-blue-300" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#DDF5EE] border border-[#B5E8DD] text-[#066671] rounded-full text-xs font-semibold mb-3">
+            <User className="w-3.5 h-3.5 text-[#087F8C]" />
             <span>Customer Registration (No Drug Licence Required)</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          <h2 className="text-[26px] font-bold tracking-tight text-[#172B4D]">
             Create Customer Account
           </h2>
-          <p className="mt-1.5 text-xs sm:text-sm text-slate-300">
+          <p className="mt-1.5 text-[13px] text-[#697586]">
             Find medicines, check real-time stock at verified pharmacies, and reserve orders with PharmaPulse.
           </p>
         </div>
 
-        <div className="bg-white py-8 px-6 shadow-2xl rounded-3xl border border-slate-100 sm:px-10">
+        <div className="bg-white py-7 px-6 shadow-[0_2px_12px_rgba(23,43,77,0.05)] rounded-2xl border border-[#E5EAF0] sm:px-8">
           <div className="mb-4 p-3 bg-blue-50/70 border border-blue-100 rounded-2xl text-[11px] text-blue-900 flex items-center justify-between gap-2">
             <span>Ordinary patients & public only need personal contact details.</span>
             <span className="font-bold text-blue-700 bg-blue-100/80 px-2 py-0.5 rounded-md flex-shrink-0">

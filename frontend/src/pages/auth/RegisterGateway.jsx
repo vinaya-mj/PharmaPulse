@@ -19,32 +19,32 @@ export const RegisterGateway = () => {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="min-h-screen bg-[#F7F9FC] text-[#202938] flex flex-col justify-between pb-10 font-sans">
       {/* Top Header */}
-      <div className="max-w-6xl w-full mx-auto flex items-center justify-between">
-        <Logo size="lg" variant="auth" showText={true} textClass="text-white" pulseColor="text-emerald-400" />
+      <header className="bg-white border-b border-[#E5EAF0] px-4 sm:px-8 h-16 flex items-center justify-between">
+        <Logo size="md" showText={true} textClass="text-[#172B4D]" pulseColor="text-[#087F8C]" isNavbarLogo={true} />
         <div className="flex items-center gap-3">
           <Link
             to="/login"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-slate-200 border border-white/20 rounded-xl text-xs font-bold transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 h-9 bg-white hover:bg-[#F7F9FC] text-[#172B4D] border border-[#E5EAF0] rounded-lg text-[13px] font-semibold transition-colors"
           >
             <span>Sign In</span>
           </Link>
-          <LanguageSelector variant="dark" />
+          <LanguageSelector />
         </div>
-      </div>
+      </header>
 
       {/* Main Choice Section */}
-      <div className="max-w-4xl w-full mx-auto my-8 space-y-8">
+      <div className="max-w-4xl w-full mx-auto my-8 px-4 space-y-8">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 rounded-full text-xs font-bold">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#DDF5EE] border border-[#B5E8DD] text-[#066671] rounded-full text-xs font-semibold">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#087F8C]" />
             Secure Healthcare Onboarding
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+          <h1 className="text-[28px] sm:text-[32px] font-bold text-[#172B4D] tracking-tight">
             Select Your Registration Portal
           </h1>
-          <p className="text-sm text-slate-300 max-w-xl mx-auto">
+          <p className="text-[14px] text-[#697586] max-w-xl mx-auto">
             Choose how you wish to join the PharmaPulse network. Ordinary customers and licensed pharmacies use separate, role-protected workflows.
           </p>
         </div>

@@ -136,27 +136,24 @@ export const StockCoordination = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,43,77,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full text-xs font-bold mb-3">
-            <ArrowRightLeft className="w-3.5 h-3.5 text-emerald-400" />
-            Inter-Pharmacy Supply Rebalancing
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#DDF5EE] text-[#066671] border border-[#B5E8DD] rounded-full text-[12px] font-semibold mb-2.5">
+            <ArrowRightLeft className="w-3.5 h-3.5 text-[#087F8C]" />
+            <span>Inter-Pharmacy Supply Rebalancing</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+          <h1 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#172B4D]">
             Stock Coordination
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm mt-1.5 max-w-xl">
+          <p className="text-[#697586] text-[13px] sm:text-[14px] mt-1 max-w-xl leading-relaxed">
             Redistribute surplus near-expiry stock from slow-moving locations to pharmacies experiencing critical patient stockouts, maintaining full CDSCO compliance.
-          </p>
-          <p className="text-xs text-emerald-300 font-semibold mt-1">
-            💡 <strong>How to use:</strong> View system-generated rebalance recommendations, approve transfer offers, complete Form 20/21 compliance checks, and execute audited handovers.
           </p>
         </div>
 
         <button
           onClick={fetchData}
           disabled={loading}
-          className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-2xl text-xs font-bold transition-all shadow-md flex items-center gap-2 self-start md:self-auto"
+          className="px-4 h-10 bg-[#087F8C] hover:bg-[#066671] text-white rounded-lg text-[13px] font-semibold transition-colors flex items-center gap-2 self-start md:self-auto shrink-0 cursor-pointer"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           <span>Sync Network</span>

@@ -23,7 +23,7 @@ import {
   X,
   Send
 } from 'lucide-react';
-import axios from 'axios';
+import api from '../../api/client';
 import { Logo } from '../../components/Logo';
 import { LanguageSelector } from '../../components/LanguageSelector';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -73,7 +73,7 @@ export const PharmacyStatusCheck = () => {
     setResubmitError('');
 
     try {
-      const res = await axios.get(`/api/auth/pharmacy-status?query=${encodeURIComponent(searchVal.trim())}`);
+      const res = await api.get(`/auth/pharmacy-status?query=${encodeURIComponent(searchVal.trim())}`);
       const payload = res.data || {};
       setStatusData({
         ...payload,
@@ -213,28 +213,28 @@ export const PharmacyStatusCheck = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="min-h-screen bg-[#F7F9FC] text-[#202938] flex flex-col justify-between pb-10 font-sans">
       {/* Top Bar */}
-      <div className="max-w-4xl w-full mx-auto flex items-center justify-between">
-        <Logo size="lg" variant="auth" showText={true} textClass="text-white" pulseColor="text-emerald-400" />
+      <header className="bg-white border-b border-[#E5EAF0] px-4 sm:px-8 h-16 flex items-center justify-between">
+        <Logo size="md" showText={true} textClass="text-[#172B4D]" pulseColor="text-[#087F8C]" isNavbarLogo={true} />
         <div className="flex items-center gap-3">
-          <Link to="/login" className="text-xs text-slate-300 hover:text-white font-semibold">
+          <Link to="/login" className="text-[13px] text-[#697586] hover:text-[#172B4D] font-semibold">
             ← Back to Sign In
           </Link>
-          <LanguageSelector variant="dark" />
+          <LanguageSelector />
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-3xl w-full mx-auto my-8 space-y-6">
+      <div className="max-w-3xl w-full mx-auto my-8 px-4 space-y-6">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full text-xs font-bold">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            Live Application Status & Document Portal
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#DDF5EE] text-[#066671] border border-[#B5E8DD] rounded-full text-xs font-semibold">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#087F8C]" />
+            Live Application Status &amp; Document Portal
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Pharmacy Verification & Document Tracker
+          <h1 className="text-[24px] sm:text-[28px] font-bold text-[#172B4D] tracking-tight">
+            Pharmacy Verification &amp; Document Tracker
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300">
+          <p className="text-[13px] sm:text-[14px] text-[#697586]">
             Enter your Drug Licence Number (DL No), registered Email address, or Phone Number to inspect your regulatory audit progress and submit requested documents.
           </p>
         </div>

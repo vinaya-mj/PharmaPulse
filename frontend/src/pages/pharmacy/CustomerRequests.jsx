@@ -156,33 +156,33 @@ export const PharmacyCustomerRequests = () => {
       </div>
 
       {/* QR Code Pickup Verification & Dispense Tool */}
-      <div className="bg-gradient-to-r from-navy-950 via-slate-900 to-navy-950 text-white rounded-3xl p-6 border border-white/10 shadow-lg space-y-4">
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,43,77,0.04)] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
+            <div className="w-10 h-10 rounded-xl bg-[#DDF5EE] text-[#087F8C] flex items-center justify-center border border-[#B5E8DD] shrink-0">
               <QrCode className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-black text-sm tracking-wide">Counter Pickup & QR Reservation Scanner</h3>
-              <p className="text-xs text-slate-300">
+              <h3 className="font-bold text-[15px] text-[#172B4D]">Counter Pickup &amp; QR Reservation Scanner</h3>
+              <p className="text-[12px] text-[#697586]">
                 Scan patient QR pass or enter the reservation code (e.g. PP-RES-XXXXX) to dispense.
               </p>
             </div>
           </div>
         </div>
 
-        <form onSubmit={handleVerifyQr} className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+        <form onSubmit={handleVerifyQr} className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
           <input
             type="text"
             placeholder="Enter Reservation Code (e.g. PP-RES-A1B2C3D4)..."
             value={qrCodeInput}
             onChange={(e) => setQrCodeInput(e.target.value)}
-            className="flex-1 px-4 py-3 bg-white/10 border border-white/20 rounded-2xl text-xs font-mono font-bold text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-400 focus:bg-white/15"
+            className="flex-1 min-w-0 h-10 px-3.5 bg-[#F7F9FC] focus:bg-white border border-[#E5EAF0] rounded-lg text-[13px] font-mono font-semibold text-[#202938] placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#087F8C]/20 focus:border-[#087F8C]"
           />
           <button
             type="submit"
             disabled={verifyingQr || !qrCodeInput.trim()}
-            className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-2xl transition-all shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-5 h-10 bg-[#087F8C] hover:bg-[#066671] text-white font-semibold text-[13px] rounded-lg transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
           >
             {verifyingQr ? (
               <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

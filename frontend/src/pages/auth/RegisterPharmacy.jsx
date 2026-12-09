@@ -170,20 +170,20 @@ export const RegisterPharmacy = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="min-h-screen bg-[#F7F9FC] text-[#202938] flex flex-col justify-between pb-10 font-sans">
       {/* Top Header */}
-      <div className="max-w-5xl w-full mx-auto flex items-center justify-between">
-        <Logo size="lg" variant="auth" showText={true} textClass="text-white" pulseColor="text-emerald-400" />
+      <header className="bg-white border-b border-[#E5EAF0] px-4 sm:px-8 h-16 flex items-center justify-between">
+        <Logo size="md" showText={true} textClass="text-[#172B4D]" pulseColor="text-[#087F8C]" isNavbarLogo={true} />
         <div className="flex items-center gap-3">
           <Link
             to="/register"
-            className="text-xs text-slate-300 hover:text-white font-semibold transition-colors"
+            className="text-[13px] text-[#697586] hover:text-[#172B4D] font-semibold transition-colors"
           >
             ← Change Portal
           </Link>
-          <LanguageSelector variant="dark" />
+          <LanguageSelector />
         </div>
-      </div>
+      </header>
 
       <div className="max-w-3xl w-full mx-auto my-8">
         {/* If Application Submitted Successfully, show dedicated status card */}

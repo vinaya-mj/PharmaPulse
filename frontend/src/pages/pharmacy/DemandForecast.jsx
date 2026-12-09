@@ -170,37 +170,37 @@ export const DemandForecast = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-navy-950 via-indigo-950 to-navy-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,43,77,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full text-xs font-bold mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-            AI Predictive Intelligence & Simulation Suite
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#DDF5EE] text-[#066671] border border-[#B5E8DD] rounded-full text-[12px] font-semibold mb-2.5">
+            <Sparkles className="w-3.5 h-3.5 text-[#087F8C]" />
+            <span>AI Predictive Intelligence &amp; Simulation Suite</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-            AI Demand Prediction & What-If Simulation
+          <h1 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#172B4D]">
+            AI Demand Prediction &amp; What-If Simulation
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm mt-1.5 max-w-xl">
+          <p className="text-[#697586] text-[13px] sm:text-[14px] mt-1 max-w-xl leading-relaxed">
             Machine learning forecast models evaluate seasonal spikes, weather patterns, and what-if supply chain scenarios to preempt stockouts.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setExplainModalOpen(true)}
-            className="px-4 py-3 bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 hover:text-white border border-purple-400/40 rounded-2xl text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+            className="px-3.5 h-10 bg-[#F7F9FC] hover:bg-[#EDF9F8] text-[#172B4D] border border-[#E5EAF0] rounded-lg text-[13px] font-semibold transition-colors flex items-center gap-2 cursor-pointer"
           >
-            <HelpCircle className="w-4 h-4 text-purple-300" />
+            <HelpCircle className="w-4 h-4 text-[#087F8C]" />
             <span>Explain Prediction</span>
           </button>
 
           <button
             type="button"
             onClick={() => setTutorialOpen(true)}
-            className="px-4 py-3 bg-white/10 hover:bg-white/20 text-emerald-300 hover:text-white border border-white/20 rounded-2xl text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+            className="px-3.5 h-10 bg-[#087F8C] hover:bg-[#066671] text-white rounded-lg text-[13px] font-semibold transition-colors flex items-center gap-2 cursor-pointer"
             title="Watch AI Demand Forecasting Tutorial"
           >
-            <Film className="w-4 h-4 text-emerald-400" />
+            <Film className="w-4 h-4" />
             <span>AI Tutorial</span>
           </button>
 

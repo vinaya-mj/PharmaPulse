@@ -74,28 +74,28 @@ export const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="min-h-screen bg-[#F7F9FC] text-[#202938] flex flex-col justify-between pb-10 font-sans">
       {/* Top Header Bar */}
-      <div className="max-w-6xl w-full mx-auto flex items-center justify-between">
-        <Logo size="lg" variant="auth" showText={true} textClass="text-white" pulseColor="text-emerald-400" />
+      <header className="bg-white border-b border-[#E5EAF0] px-4 sm:px-8 h-16 flex items-center justify-between">
+        <Logo size="md" showText={true} textClass="text-[#172B4D]" pulseColor="text-[#087F8C]" isNavbarLogo={true} />
         <div className="flex items-center gap-3">
           <Link
             to="/login"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-slate-200 border border-white/20 rounded-xl text-xs font-bold transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 h-9 bg-white hover:bg-[#F7F9FC] text-[#172B4D] border border-[#E5EAF0] rounded-lg text-[13px] font-semibold transition-colors"
           >
             <span>Back to Login</span>
           </Link>
-          <LanguageSelector variant="dark" />
+          <LanguageSelector />
         </div>
-      </div>
+      </header>
 
       {/* Main Card */}
-      <div className="sm:mx-auto sm:w-full sm:max-w-md my-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md my-8 px-4">
         <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto mb-3 shadow-lg">
-            <KeyRound className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#DDF5EE] text-[#087F8C] border border-[#B5E8DD] flex items-center justify-center mx-auto mb-3">
+            <KeyRound className="w-5 h-5" />
           </div>
-          <h2 className="text-2xl font-black tracking-tight text-white">
+          <h2 className="text-[26px] font-bold tracking-tight text-[#172B4D]">
             Reset Account Password
           </h2>
           <p className="mt-1.5 text-xs sm:text-sm text-slate-300">

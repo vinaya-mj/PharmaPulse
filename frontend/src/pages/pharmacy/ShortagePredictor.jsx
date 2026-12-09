@@ -50,34 +50,34 @@ export const ShortagePredictor = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,43,77,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-full text-xs font-bold mb-3">
-            <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
-            AI Shortage Early Warning Matrix
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] rounded-full text-[12px] font-semibold mb-2.5">
+            <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C]" />
+            <span>AI Shortage Early Warning Matrix</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-            Medicine Stockout & Shortage Predictor
+          <h1 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#172B4D]">
+            Medicine Stockout &amp; Shortage Predictor
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm mt-1.5 max-w-xl">
+          <p className="text-[#697586] text-[13px] sm:text-[14px] mt-1 max-w-xl leading-relaxed">
             Proactive lead-time safety stock modeling. Detect impending stockouts before supplies deplete, ensuring uninterrupted patient access.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setTutorialOpen(true)}
-            className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-rose-300 hover:text-white border border-white/20 rounded-2xl text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+            className="px-3.5 h-10 bg-[#F7F9FC] hover:bg-[#EDF9F8] text-[#172B4D] border border-[#E5EAF0] rounded-lg text-[13px] font-semibold transition-colors flex items-center gap-2 cursor-pointer"
             title="Watch AI Prediction Tutorial"
           >
-            <Film className="w-4 h-4 text-rose-400" />
+            <Film className="w-4 h-4 text-[#087F8C]" />
             <span>Watch AI Tutorial</span>
           </button>
           <button
             onClick={fetchShortages}
             disabled={loading}
-            className="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-2xl text-xs font-bold transition-all shadow-md flex items-center gap-2"
+            className="px-4 h-10 bg-[#087F8C] hover:bg-[#066671] text-white rounded-lg text-[13px] font-semibold transition-colors flex items-center gap-2 cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh Risk Scan</span>

@@ -267,31 +267,28 @@ export const PurchaseOrders = () => {
   return (
     <div className="space-y-6">
       {/* Page Header Banner */}
-      <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full text-xs font-bold">
-            <ShoppingCart className="w-3.5 h-3.5 text-emerald-400" />
-            Smart Inventory Replenishment Engine
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,43,77,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#DDF5EE] text-[#066671] border border-[#B5E8DD] rounded-full text-[12px] font-semibold">
+            <ShoppingCart className="w-3.5 h-3.5 text-[#087F8C]" />
+            <span>Smart Inventory Replenishment Engine</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+          <h1 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#172B4D]">
             Smart Purchase Orders
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
+          <p className="text-[#697586] text-[13px] sm:text-[14px] max-w-2xl leading-relaxed">
             Automated restock recommendations calculated from current stock, 30-day consumption velocity, and supplier lead times ({leadTimeDays} days). Received orders credit inventory automatically without duplicates.
           </p>
-          <div className="flex items-center gap-3 text-xs text-slate-400 pt-1">
-            <span>💡 <strong>Workflow:</strong> 1. Review shortlist ➔ 2. Select items & quantities ➔ 3. Issue PO ➔ 4. Receive shipment & auto-credit batches.</span>
-          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             onClick={fetchData}
             disabled={loading}
-            className="p-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl transition-all"
+            className="w-10 h-10 inline-flex items-center justify-center bg-[#F7F9FC] hover:bg-[#EDF9F8] text-[#172B4D] border border-[#E5EAF0] rounded-lg transition-colors cursor-pointer"
             title="Refresh database"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 text-[#087F8C] ${loading ? 'animate-spin' : ''}`} />
           </button>
           <button
             onClick={() => {

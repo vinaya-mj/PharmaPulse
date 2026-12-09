@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useRef, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Menu,
@@ -8,9 +8,8 @@ import {
   User as UserIcon,
   ShieldAlert,
   Film,
-  Search,
-  CheckCircle2,
-  ChevronDown
+  Settings,
+  ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
@@ -19,12 +18,71 @@ import { LanguageSelector } from './LanguageSelector';
 import { Logo } from './Logo';
 import { TutorialModal } from './TutorialModal';
 
+const ROUTE_TITLES = {
+  '/customer/dashboard': 'Customer Dashboard',
+  '/customer/prescription-analyzer': 'Prescription Analyzer',
+  '/search': 'Search Medicines',
+  '/customer/nearby': 'Nearby Pharmacies',
+  '/customer/medicine-details': 'Medicine Details',
+  '/customer/price-comparison': 'Price Comparison',
+  '/my-requests': 'Pickup Holds & QR Codes',
+  '/customer/requests': 'Pickup Holds & QR Codes',
+  '/customer/history': 'Medicine Request History',
+  '/customer/notifications': 'Notifications',
+  '/customer/profile': 'My Profile',
+  '/customer/settings': 'Settings',
+  '/customer/support': 'Help & Support',
+  '/pharmacy/dashboard': 'Pharmacy Dashboard',
+  '/pharmacy/inventory': 'Medicine Inventory',
+  '/pharmacy/add-medicine': 'Add Medicine & Batch',
+  '/pharmacy/batches': 'Batch Management',
+  '/pharmacy/sales': 'Sales Management',
+  '/pharmacy/requests': 'Patient Requests & QR Pickup',
+  '/pharmacy/purchase-orders': 'Smart Purchase Orders',
+  '/pharmacy/stock-reconciliation': 'Stock Reconciliation',
+  '/pharmacy/dead-stock': 'Dead Stock Detection',
+  '/pharmacy/predictions': 'AI Demand & Shortage Predictions',
+  '/pharmacy/expiry-risk': 'Expiry Waste Reduction',
+  '/pharmacy/coordination': 'Stock Coordination',
+  '/pharmacy/expiry-report': 'Expiry & Loss Reports',
+  '/pharmacy/profile': 'Pharmacy Profile',
+  '/pharmacy/settings': 'Pharmacy Settings',
+  '/pharmacy/support': 'Help & Support',
+  '/admin/dashboard': 'Admin Dashboard',
+  '/admin/verification': 'Pharmacy Verification',
+  '/admin/licence-verification': 'Licence Verification',
+  '/admin/pharmacies': 'Pharmacy Management',
+  '/admin/users': 'User Management',
+  '/admin/medicines': 'Medicine Catalogue Management',
+  '/admin/recalls': 'Medicine Recall Management',
+  '/admin/heatmap': 'Shortage Heatmap',
+  '/admin/regional-supply': 'Regional Supply Analysis',
+  '/admin/performance': 'Pharmacy Performance',
+  '/admin/audit-logs': 'Audit Logs',
+  '/admin/reports': 'Reports & Analytics',
+  '/admin/support': 'Enquiry & Support Management',
+  '/admin/settings': 'Admin Settings',
+};
+
 export const Navbar = ({ onToggleSidebar }) => {
   const { user, role, logout } = useAuth();
   const { unreadCount } = useNotifications();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileRef = useRef(null);
+  const location = useLocation();
   const { t } = useTranslation();
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
 
   const getInitialTutorialTab = () => {
     if (role === 'pharmacy_owner') return 'pharmacy';
@@ -32,90 +90,146 @@ export const Navbar = ({ onToggleSidebar }) => {
     return 'customer';
   };
 
+  const pageTitle = ROUTE_TITLES[location.pathname] || 'PharmaPulse';
+  const profilePath =
+    role === 'pharmacy_owner'
+      ? '/pharmacy/profile'
+      : ['admin', 'state_admin', 'STATE_ADMIN'].includes(role)
+      ? '/admin/settings'
+      : '/customer/profile';
+  const settingsPath =
+    role === 'pharmacy_owner'
+      ? '/pharmacy/settings'
+      : ['admin', 'state_admin', 'STATE_ADMIN'].includes(role)
+      ? '/admin/settings'
+      : '/customer/settings';
+
   return (
     <>
-      <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
-        <div className="flex items-center gap-3">
-          {/* Hamburger Menu Button (☰) - Works on Desktop, Tablet, and Mobile */}
+      <header className="h-16 bg-white border-b border-[#E5EAF0] px-3.5 sm:px-6 flex items-center justify-between sticky top-0 z-30 gap-2">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          {/* Hamburger Menu Button (Visible on Mobile & Tablet) */}
           <button
             type="button"
             onClick={onToggleSidebar}
-            className="flex items-center gap-2 px-3 py-2 text-navy-900 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-xs shadow-2xs group"
-            title="Open Navigation Menu (☰)"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 text-[#172B4D] bg-[#F7F9FC] hover:bg-[#EDF9F8] hover:text-[#087F8C] border border-[#E5EAF0] rounded-lg transition-colors cursor-pointer shrink-0"
+            title="Open Navigation Menu"
             aria-label="Toggle navigation menu"
           >
-            <Menu className="w-5 h-5 transition-transform group-hover:scale-110" />
-            <span className="hidden md:inline font-bold">Menu</span>
+            <Menu className="w-5 h-5" />
           </button>
 
-          {/* Logo in Navbar: [ Circular Icon ] PharmaPulse */}
-          <Link to="/" className="flex items-center gap-2 group" data-navbar-logo="true">
-            <Logo size="sm" showText={true} textClass="text-navy-900" pulseColor="text-emerald-600" isNavbarLogo={true} />
+          {/* Compact Logo on Mobile/Tablet (Desktop shows logo in fixed Sidebar) */}
+          <Link to="/" className="lg:hidden flex items-center shrink-0" data-navbar-logo="true">
+            <Logo size="sm" showText={false} isNavbarLogo={true} />
           </Link>
 
-          {/* Pending verification notice for pharmacy owners */}
+          {/* Breadcrumb / Page Title */}
+          <div className="min-w-0">
+            <p className="text-[14px] sm:text-[15px] font-bold text-[#172B4D] truncate">
+              {pageTitle}
+            </p>
+            <p className="hidden md:block text-[11px] text-[#697586] truncate">
+              AI-Based Medicine Shortage Prediction &amp; Expiry Waste Reduction
+            </p>
+          </div>
+
           {role === 'pharmacy_owner' && user?.pharmacy && user.pharmacy.status !== 'approved' && user.pharmacy.status !== 'verified' && (
-            <div className="hidden lg:flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-900 text-xs px-3 py-1.5 rounded-xl font-medium">
-              <ShieldAlert className="w-4 h-4 text-amber-600 flex-shrink-0" />
+            <div className="hidden xl:flex items-center gap-1.5 bg-[#FEF3C7] border border-[#FDE68A] text-[#B45309] text-xs px-2.5 py-1 rounded-lg font-medium shrink-0">
+              <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
               <span>
-                Status: <strong>{String(user.pharmacy.status || 'pending').replace(/_/g, ' ').toUpperCase()}</strong>. Documents under admin review.
+                Status: <strong>{String(user.pharmacy.status || 'pending').replace(/_/g, ' ').toUpperCase()}</strong>
               </span>
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Tutorials Access Button */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setTutorialOpen(true)}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition-colors cursor-pointer"
-            title="Open Video Tutorials & Walkthrough"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 h-9 bg-[#F7F9FC] hover:bg-[#EDF9F8] text-[#172B4D] border border-[#E5EAF0] rounded-lg text-[12px] font-semibold transition-colors cursor-pointer"
+            title="Open Video Tutorials"
           >
-            <Film className="w-3.5 h-3.5 text-emerald-600" />
+            <Film className="w-3.5 h-3.5 text-[#087F8C]" />
             <span>Tutorials</span>
           </button>
 
-          {/* Language Selector Dropdown */}
-          <LanguageSelector variant="light" />
+          <LanguageSelector variant="light" compact={true} />
 
-          {/* Notification Button */}
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="relative p-2 text-slate-600 hover:text-navy-900 hover:bg-slate-100 rounded-xl transition-colors"
+            className="relative w-9 h-9 inline-flex items-center justify-center text-[#697586] hover:text-[#172B4D] hover:bg-[#F7F9FC] rounded-lg transition-colors cursor-pointer"
             title={t('notifications', 'Notifications')}
+            aria-label="Notifications"
           >
-            <Bell className="w-5 h-5" />
+            <Bell className="w-4 h-4" />
             {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 w-4 h-4 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-pulse shadow-sm">
+              <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-[#DC2626] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
           </button>
 
-          {/* User Profile Avatar & Role */}
-          <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-navy-900 to-emerald-600 text-white font-black flex items-center justify-center text-sm shadow-xs">
-              {user?.full_name?.charAt(0)?.toUpperCase() || 'P'}
-            </div>
-            <div className="hidden xl:block text-left text-xs">
-              <p className="font-bold text-navy-900 leading-tight">{user?.full_name}</p>
-              <p className="text-[10px] text-slate-500 font-medium capitalize">
-                {user?.role?.replace('_', ' ')}
-              </p>
-            </div>
-          </div>
+          {/* Profile Dropdown */}
+          <div className="relative pl-1.5 sm:pl-2 border-l border-[#E5EAF0]" ref={profileRef}>
+            <button
+              type="button"
+              onClick={() => setProfileMenuOpen((v) => !v)}
+              className="flex items-center gap-2 p-1 rounded-lg hover:bg-[#F7F9FC] transition-colors cursor-pointer"
+              aria-label="Account menu"
+            >
+              <div className="w-8 h-8 rounded-lg bg-[#087F8C] text-white font-bold flex items-center justify-center text-xs shrink-0">
+                {user?.full_name?.charAt(0)?.toUpperCase() || 'P'}
+              </div>
+              <div className="hidden md:block text-left text-xs">
+                <p className="font-semibold text-[#172B4D] leading-tight max-w-[120px] truncate">
+                  {user?.full_name}
+                </p>
+                <p className="text-[10px] text-[#697586] capitalize">
+                  {user?.role?.replace('_', ' ')}
+                </p>
+              </div>
+              <ChevronDown className="hidden sm:block w-3.5 h-3.5 text-[#697586]" />
+            </button>
 
-          {/* Logout Button */}
-          <button
-            type="button"
-            onClick={logout}
-            className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
-            title={t('signOut', 'Log Out')}
-          >
-            <LogOut className="w-5 h-5" />
-          </button>
+            {profileMenuOpen && (
+              <div className="absolute right-0 mt-2 w-52 bg-white border border-[#E5EAF0] rounded-xl shadow-lg py-1.5 z-50">
+                <div className="px-3.5 py-2 border-b border-[#E5EAF0]">
+                  <p className="text-[13px] font-semibold text-[#172B4D] truncate">{user?.full_name}</p>
+                  <p className="text-[11px] text-[#697586] truncate">{user?.email}</p>
+                </div>
+                <Link
+                  to={profilePath}
+                  onClick={() => setProfileMenuOpen(false)}
+                  className="flex items-center gap-2 px-3.5 py-2 text-[13px] text-[#202938] hover:bg-[#F7F9FC]"
+                >
+                  <UserIcon className="w-4 h-4 text-[#087F8C]" />
+                  <span>Profile</span>
+                </Link>
+                <Link
+                  to={settingsPath}
+                  onClick={() => setProfileMenuOpen(false)}
+                  className="flex items-center gap-2 px-3.5 py-2 text-[13px] text-[#202938] hover:bg-[#F7F9FC]"
+                >
+                  <Settings className="w-4 h-4 text-[#697586]" />
+                  <span>Settings</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    logout();
+                  }}
+                  className="w-full flex items-center gap-2 px-3.5 py-2 text-[13px] text-[#B91C1C] hover:bg-[#FEE2E2]/60 text-left cursor-pointer border-t border-[#E5EAF0] mt-1 pt-2"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>{t('signOut', 'Log Out')}</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 

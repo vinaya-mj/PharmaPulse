@@ -302,34 +302,31 @@ export const SearchMedicines = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
-        <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full text-xs font-bold mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-            Live Connected Pharmacy Inventory
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,43,77,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#DDF5EE] text-[#066671] border border-[#B5E8DD] rounded-full text-[12px] font-semibold mb-2.5">
+            <Sparkles className="w-3.5 h-3.5 text-[#087F8C]" />
+            <span>Live Connected Pharmacy Inventory</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-            Dynamic Medicine Catalogue & Stock Search
+          <h1 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#172B4D]">
+            Dynamic Medicine Catalogue &amp; Stock Search
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm mt-1.5 leading-relaxed">
+          <p className="text-[#697586] text-[13px] sm:text-[14px] mt-1 leading-relaxed">
             Real-time medicine catalogue directly synchronized with verified pharmacy inventories. Search by brand, generic formula, composition, or therapeutic category.
           </p>
         </div>
 
         {/* Live System Stats Badge */}
-        <div className="relative z-10 bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex items-center gap-4 flex-shrink-0">
-          <div className="p-3 bg-emerald-500/20 text-emerald-400 rounded-xl">
-            <Package className="w-6 h-6" />
+        <div className="bg-[#F7F9FC] rounded-xl p-4 border border-[#E5EAF0] flex items-center gap-3.5 flex-shrink-0">
+          <div className="p-2.5 bg-[#DDF5EE] text-[#087F8C] rounded-lg">
+            <Package className="w-5 h-5" />
           </div>
           <div className="text-xs">
-            <p className="text-slate-300 text-[10px] uppercase font-bold">Network Inventory</p>
-            <p className="font-black text-white text-base">{totalStockUnits} Units In Stock</p>
-            <p className="text-emerald-300 text-[11px] font-semibold">{totalStockLocations} Active Pharmacy Locations</p>
+            <p className="text-[#697586] text-[10px] uppercase font-semibold tracking-wider">Network Inventory</p>
+            <p className="font-bold text-[#172B4D] text-[15px] tabular-nums">{totalStockUnits} Units In Stock</p>
+            <p className="text-[#087F8C] text-[11px] font-semibold">{totalStockLocations} Active Pharmacy Locations</p>
           </div>
         </div>
-
-        {/* Decorative background glow */}
-        <div className="absolute right-0 top-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {/* Main Interactive Search & Filter Bar */}

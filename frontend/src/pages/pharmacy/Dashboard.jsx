@@ -85,61 +85,61 @@ export const PharmacyDashboard = () => {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* Clean Healthcare Pharmacy Operations Header */}
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-6 sm:p-7 shadow-[0_1px_2px_rgba(23,43,77,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="space-y-2 flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+            <span className="text-[12px] font-semibold uppercase tracking-wider text-[#087F8C]">
               Licensed Pharmacy Operations Hub
             </span>
             {pharmacy?.status === 'verified' && (
-              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-emerald-400" />
+              <span className="bg-[#DCFCE7] text-[#15803D] border border-[#BBF7D0] text-[11px] font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3" />
                 Verified CDSCO Store
               </span>
             )}
             {pharmacy?.status === 'approved' && (
-              <span className="bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3 text-blue-400" />
+              <span className="bg-[#DDF5EE] text-[#066671] border border-[#B5E8DD] text-[11px] font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3" />
                 Approved Chemist
               </span>
             )}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight truncate">
+          <h1 className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[#172B4D] truncate">
             {pharmacy?.name || 'Pharmacy Dashboard'}
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
+          <p className="text-[#697586] text-[14px] max-w-2xl leading-relaxed">
             Live overview of dispensary stock levels, sales velocity, customer holds, pending distributor shipments, and shortage risks.
           </p>
-          <div className="flex items-center gap-3 text-xs text-slate-400 pt-1 flex-wrap">
-            <span>DL No: <strong className="font-mono text-emerald-400">{pharmacy?.drug_license_no || pharmacy?.drug_licence_number || 'Form 20/21 Verified'}</strong></span>
+          <div className="flex items-center gap-3 text-[12px] text-[#697586] pt-0.5 flex-wrap">
+            <span>DL No: <strong className="font-mono text-[#087F8C]">{pharmacy?.drug_license_no || pharmacy?.drug_licence_number || 'Form 20/21 Verified'}</strong></span>
             <span>•</span>
-            <span>Location: <strong>{pharmacy?.city || 'Bengaluru'}</strong></span>
+            <span>Location: <strong className="text-[#202938]">{pharmacy?.city || 'Bengaluru'}</strong></span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setTutorialOpen(true)}
-            className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-emerald-300 hover:text-white border border-white/20 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+            className="px-3.5 h-10 bg-[#F7F9FC] hover:bg-[#EDF9F8] text-[#172B4D] border border-[#E5EAF0] text-[13px] font-semibold rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
             title="Watch Pharmacy Video Tutorial"
           >
-            <Film className="w-4 h-4 text-emerald-400" />
+            <Film className="w-4 h-4 text-[#087F8C]" />
             <span>Watch Tutorial</span>
           </button>
           <button
             onClick={fetchDashboardData}
             disabled={loading}
-            className="px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl transition-all flex items-center gap-1.5 text-xs font-bold"
+            className="px-3.5 h-10 bg-white hover:bg-[#F7F9FC] text-[#202938] border border-[#E5EAF0] rounded-lg transition-colors flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer"
             title="Refresh Live Database Stats"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 text-[#697586] ${loading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
           <Link
             to="/pharmacy/add-medicine"
-            className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-2"
+            className="px-4 h-10 bg-[#087F8C] hover:bg-[#066671] text-white text-[13px] font-semibold rounded-lg transition-colors shadow-xs flex items-center gap-2"
           >
             <Package className="w-4 h-4" />
             <span>Add Medicine</span>

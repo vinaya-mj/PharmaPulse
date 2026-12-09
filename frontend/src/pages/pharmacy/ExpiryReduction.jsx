@@ -48,30 +48,27 @@ export const ExpiryReduction = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,43,77,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-xs font-bold mb-3">
-            <Clock className="w-3.5 h-3.5 text-amber-400" />
-            FEFO Shelf-Life Dynamic Protection
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] rounded-full text-[12px] font-semibold mb-2.5">
+            <Clock className="w-3.5 h-3.5 text-[#B45309]" />
+            <span>FEFO Shelf-Life Dynamic Protection</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+          <h1 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#172B4D]">
             Expiry Waste Reduction
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm mt-1.5 max-w-xl">
+          <p className="text-[#697586] text-[13px] sm:text-[14px] mt-1 max-w-xl leading-relaxed">
             First-Expired-First-Out dynamic consumption matching calculates projected unsold units before expiration, alerting you in time to coordinate inter-pharmacy transfers.
-          </p>
-          <p className="text-xs text-amber-300 font-semibold mt-1">
-            💡 <strong>How to use:</strong> Identify batches with high waste risk (&gt;50% projected unsold). Coordinate inter-pharmacy transfers or apply markdowns before expiration.
           </p>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex items-center gap-4">
-          <div className="p-3 bg-amber-500/20 text-amber-400 rounded-xl">
-            <DollarSign className="w-6 h-6" />
+        <div className="bg-[#F7F9FC] rounded-xl p-4 border border-[#E5EAF0] flex items-center gap-3.5 shrink-0">
+          <div className="p-2.5 bg-[#FEF3C7] text-[#B45309] rounded-lg">
+            <DollarSign className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-slate-300 text-[10px] uppercase font-bold">Total Capital at Risk</p>
-            <p className="text-2xl font-black text-white">
+            <p className="text-[#697586] text-[10px] uppercase font-semibold tracking-wider">Total Capital at Risk</p>
+            <p className="text-[22px] font-bold text-[#172B4D] tabular-nums">
               ₹{estimated_value_at_risk?.toLocaleString() || 0}
             </p>
           </div>

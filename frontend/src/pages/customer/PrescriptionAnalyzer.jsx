@@ -98,26 +98,26 @@ export const PrescriptionAnalyzer = () => {
   return (
     <div className="max-w-5xl mx-auto space-y-6 font-sans">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,43,77,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full text-xs font-bold mb-3">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#DDF5EE] text-[#066671] border border-[#B5E8DD] rounded-full text-[12px] font-semibold mb-2.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#087F8C]" />
             <span>Zero-Retention Privacy-Guaranteed Analysis</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-            Prescription Analyzer & Guide
+          <h1 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#172B4D]">
+            Prescription Analyzer &amp; Guide
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm mt-1.5 max-w-2xl leading-relaxed">
+          <p className="text-[#697586] text-[13px] sm:text-[14px] mt-1 max-w-2xl leading-relaxed">
             Upload your doctor's prescription to read medication names, understand dosages and schedules in plain language, and catch potential handwriting uncertainties.
           </p>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-xs p-3.5 rounded-2xl border border-white/15 text-xs space-y-1 max-w-xs self-start md:self-auto">
-          <div className="flex items-center gap-1.5 text-emerald-300 font-bold">
+        <div className="bg-[#F7F9FC] p-3.5 rounded-xl border border-[#E5EAF0] text-xs space-y-1 max-w-xs self-start md:self-auto shrink-0">
+          <div className="flex items-center gap-1.5 text-[#087F8C] font-semibold">
             <Lock className="w-3.5 h-3.5" />
             <span>100% Confidential</span>
           </div>
-          <p className="text-[11px] text-slate-300 leading-normal">
+          <p className="text-[11px] text-[#697586] leading-normal">
             Your uploaded document is processed in temporary memory and never stored in any database or profile history.
           </p>
         </div>

@@ -85,16 +85,16 @@ export const ShortageHeatmap = () => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="bg-gradient-to-r from-navy-950 via-slate-900 to-navy-950 text-white rounded-3xl p-6 sm:p-8 border border-white/10 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
-        <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-full text-xs font-bold mb-3">
-            <Flame className="w-3.5 h-3.5 text-rose-400" />
-            Geographic Risk Intelligence
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,43,77,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#FEE2E2] text-[#B91C1C] border border-[#FECACA] rounded-full text-[12px] font-semibold mb-2.5">
+            <Flame className="w-3.5 h-3.5 text-[#B91C1C]" />
+            <span>Geographic Risk Intelligence</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+          <h1 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#172B4D]">
             Regional Medicine Shortage Heatmap
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm mt-1.5 leading-relaxed">
+          <p className="text-[#697586] text-[13px] sm:text-[14px] mt-1 leading-relaxed">
             Geospatial tracking of medicine stock availability across regional districts. Red, Yellow, and Green zones indicate local vulnerability to essential medicine stockouts.
           </p>
         </div>
@@ -102,13 +102,11 @@ export const ShortageHeatmap = () => {
         <button
           onClick={fetchHeatmapData}
           disabled={loading}
-          className="relative z-10 px-5 py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-2xl text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer self-start md:self-auto"
+          className="px-4 h-10 bg-[#087F8C] hover:bg-[#066671] text-white rounded-lg text-[13px] font-semibold transition-colors shadow-xs flex items-center gap-2 cursor-pointer self-start md:self-auto shrink-0"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-emerald-400' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh Heatmap</span>
         </button>
-
-        <div className="absolute right-0 top-0 w-80 h-80 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {/* Summary KPI Badges */}

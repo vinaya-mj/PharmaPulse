@@ -20,25 +20,30 @@ export const Layout = () => {
     }
   }, [location.state, location.pathname, location.search, navigate]);
 
+  // Close mobile sidebar on route navigation
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
   return (
-    <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
-      {/* Navigation Drawer that opens upon clicking ☰ Hamburger button */}
+    <div className="min-h-screen bg-[#F7F9FC] text-[#202938] font-sans flex overflow-x-hidden">
+      {/* Persistent Desktop Sidebar (256px) + Mobile/Tablet Slide-Out Drawer */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <Navbar onToggleSidebar={() => setSidebarOpen(prev => !prev)} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-4">
+      {/* Main Content Shell */}
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
+        <Navbar onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
+        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-5 min-w-0">
           {accessBanner && (
-            <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl text-xs font-bold flex items-center justify-between gap-3 shadow-xs">
-              <div className="flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
-                <span>{accessBanner}</span>
+            <div className="p-3.5 bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] rounded-xl text-xs font-semibold flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <ShieldAlert className="w-4 h-4 shrink-0" />
+                <span className="truncate">{accessBanner}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setAccessBanner('')}
-                className="text-rose-600 hover:text-rose-800 p-1 cursor-pointer"
+                className="text-[#B91C1C] hover:opacity-75 p-1 cursor-pointer shrink-0"
                 aria-label="Dismiss access denied message"
               >
                 <X className="w-4 h-4" />
@@ -52,7 +57,7 @@ export const Layout = () => {
         </main>
       </div>
 
-      {/* Persistent AI Assistant grounded in database across all 4 panels */}
+      {/* Persistent AI Assistant */}
       <ErrorBoundary fallback={null}>
         <PanelChatbot />
       </ErrorBoundary>

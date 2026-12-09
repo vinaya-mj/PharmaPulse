@@ -17,11 +17,11 @@ export const PublicFooter = () => {
   const { t } = useTranslation();
 
   return (
-    <footer className="bg-slate-900 text-slate-300 border-t border-slate-800">
+    <footer className="bg-[#172B4D] text-slate-300 border-t border-[#253D68]">
       {/* Statutory Emergency Disclaimer Banner */}
-      <div className="bg-emerald-950/70 border-b border-emerald-800/40 py-3.5 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2.5 text-center text-xs text-emerald-200">
-          <AlertTriangle className="w-4 h-4 text-emerald-400 shrink-0" />
+      <div className="bg-[#0F1E36] border-b border-[#253D68] py-3 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2.5 text-center text-xs text-[#DDF5EE]">
+          <AlertTriangle className="w-4 h-4 text-[#3FB9A7] shrink-0" />
           <span>{t('footer.emergencyDisclaimer', 'Statutory Medical Notice: PharmaPulse is a digital healthcare coordination platform. In medical emergencies, please dial 112 or visit the nearest hospital emergency room immediately.')}</span>
         </div>
       </div>

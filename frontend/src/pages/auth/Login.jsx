@@ -208,19 +208,19 @@ export const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/70 text-slate-900 flex flex-col justify-between selection:bg-emerald-500 selection:text-white">
+    <div className="min-h-screen bg-[#F7F9FC] text-[#202938] flex flex-col justify-between selection:bg-[#087F8C] selection:text-white">
       {/* Top Header */}
-      <header className="bg-white border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+      <header className="bg-white border-b border-[#E5EAF0] px-4 sm:px-8 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 group">
-          <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-colors" />
-          <Logo size="md" showText={true} textClass="text-slate-900" pulseColor="text-emerald-600" isNavbarLogo={true} />
+          <ArrowLeft className="w-4 h-4 text-[#697586] group-hover:text-[#087F8C] transition-colors" />
+          <Logo size="md" showText={true} textClass="text-[#172B4D]" pulseColor="text-[#087F8C]" isNavbarLogo={true} />
         </Link>
 
         <div className="flex items-center gap-3">
           <LanguageSelector />
           <Link
             to="/"
-            className="text-xs font-semibold text-slate-600 hover:text-emerald-700 hidden sm:inline-block"
+            className="text-xs font-semibold text-[#697586] hover:text-[#087F8C] hidden sm:inline-block"
           >
             {t('nav.home', 'Home')}
           </Link>
@@ -229,20 +229,16 @@ export const Login = () => {
 
       {/* Main Container: Split Healthcare Layout */}
       <main className="flex-grow flex items-center justify-center p-4 sm:p-6 lg:p-10">
-        <div className="w-full max-w-5xl bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/60 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="w-full max-w-5xl bg-white rounded-2xl border border-[#E5EAF0] shadow-[0_4px_20px_rgba(23,43,77,0.06)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           {/* =================================================================
-              LEFT COLUMN: Healthcare Visual & Highlights (40%)
+              LEFT COLUMN: Healthcare Brand Panel (40%)
           ================================================================= */}
-          <div className="lg:col-span-5 bg-gradient-to-br from-emerald-900 via-slate-900 to-teal-950 p-6 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
-            {/* Background decorative elements */}
-            <div className="absolute top-0 right-0 w-72 h-72 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-72 h-72 bg-teal-500/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="lg:col-span-5 bg-[#172B4D] p-6 sm:p-10 text-white flex flex-col justify-between">
+            <div className="space-y-6">
+              <Logo size="lg" variant="auth" showText={true} textClass="text-white" pulseColor="text-[#3FB9A7]" />
 
-            <div className="space-y-6 relative z-10">
-              <Logo size="lg" variant="auth" showText={true} textClass="text-white" pulseColor="text-emerald-400" />
-
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/30">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#087F8C]/25 text-[#DDF5EE] text-xs font-semibold border border-[#087F8C]/40">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#3FB9A7]" />
                 <span>State Verified Network</span>
               </div>
 

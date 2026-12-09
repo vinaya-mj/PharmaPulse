@@ -147,38 +147,35 @@ export const AIDemandAndShortagePredictions = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full text-xs font-bold">
-            <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-            AI Intelligence & Forecasting Matrix
+      <div className="bg-white border border-[#E5EAF0] rounded-2xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(23,43,77,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#DDF5EE] text-[#066671] border border-[#B5E8DD] rounded-full text-[12px] font-semibold">
+            <TrendingUp className="w-3.5 h-3.5 text-[#087F8C]" />
+            <span>AI Intelligence &amp; Forecasting Matrix</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-            AI Demand & Shortage Predictions
+          <h1 className="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#172B4D]">
+            AI Demand &amp; Shortage Predictions
           </h1>
-          <p className="text-slate-300 text-xs sm:text-sm max-w-2xl">
+          <p className="text-[#697586] text-[13px] sm:text-[14px] max-w-2xl leading-relaxed">
             Proactive inventory intelligence combining lead-time safety stock modeling, multi-horizon demand forecasting, seasonal spikes, and supply-chain What-If simulation.
           </p>
-          <div className="flex items-center gap-4 text-[11px] text-slate-400 pt-1">
-            <span>💡 <strong>How to use:</strong> Monitor shortage alerts, view projected 7/14/30-day demand curves, and create Smart Purchase Orders before stockouts happen.</span>
-          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setTutorialOpen(true)}
-            className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-emerald-300 hover:text-white border border-white/20 rounded-2xl text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+            className="px-3.5 h-10 bg-[#F7F9FC] hover:bg-[#EDF9F8] text-[#172B4D] border border-[#E5EAF0] rounded-lg text-[13px] font-semibold transition-colors flex items-center gap-2 cursor-pointer"
           >
-            <Film className="w-4 h-4 text-emerald-400" />
+            <Film className="w-4 h-4 text-[#087F8C]" />
             <span>Watch Tutorial</span>
           </button>
           <button
             type="button"
             onClick={() => setExplainModalOpen(true)}
-            className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-emerald-300 hover:text-white border border-white/20 rounded-2xl text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+            className="px-3.5 h-10 bg-[#F7F9FC] hover:bg-[#EDF9F8] text-[#172B4D] border border-[#E5EAF0] rounded-lg text-[13px] font-semibold transition-colors flex items-center gap-2 cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-emerald-400" />
+            <Sparkles className="w-4 h-4 text-[#087F8C]" />
             <span>Explain AI Model</span>
           </button>
           <Link
