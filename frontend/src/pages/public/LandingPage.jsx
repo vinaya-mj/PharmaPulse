@@ -174,12 +174,6 @@ export const LandingPage = () => {
                   >
                     <span>{t('nav.login', 'Sign In')}</span>
                   </Link>
-                  <Link
-                    to="/how-it-works"
-                    className="inline-flex items-center gap-1.5 px-4 h-11 text-[14px] font-semibold text-[#087F8C] hover:text-[#066671] transition-colors"
-                  >
-                    <span>{t('nav.howItWorks', 'How It Works')}</span>
-                  </Link>
                 </div>
 
                 <div className="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[#697586]">

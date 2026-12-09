@@ -887,7 +887,7 @@ def test_persistent_license_document_storage_preview_download_and_rbac(client: T
     created_user_id = None
     gridfs_id = None
 
-    mc = pymongo.MongoClient(settings.MONGODB_URI, tlsCAFile=certifi.where()) if settings.MONGODB_URI else None
+    mc = pymongo.MongoClient(settings.MONGODB_URI, tlsCAFile=certifi.where()) if (settings.MONGODB_URI and MongoDBManager.is_connected) else None
     try:
         if mc:
             mdb = mc[settings.MONGODB_DB_NAME]
@@ -986,3 +986,71 @@ def test_persistent_license_document_storage_preview_download_and_rbac(client: T
                 except Exception:
                     pass
             mc.close()
+
+
+def test_customer_ai_health_assistant_safety_and_inventory(client: TestClient):
+    import pymongo
+    import certifi
+    from app.core.config import settings
+
+    cust_tok = _login(client, "rahul@gmail.com", "Customer123")
+    headers = {"Authorization": f"Bearer {cust_tok}"}
+    created_conv_ids = []
+
+    try:
+        # 1. Empty/whitespace message rejected
+        r_empty = client.post("/api/chat/message", json={"panel": "customer", "message": "   "}, headers=headers)
+        assert r_empty.status_code == 422
+
+        # 2. Emergency red flag -> immediate emergency care guidance (no delaying questions)
+        r_emerg = client.post(
+            "/api/chat/message",
+            json={"panel": "customer", "message": "I have severe chest pain and difficulty breathing"},
+            headers=headers,
+        )
+        assert r_emerg.status_code == 200
+        d_emerg = r_emerg.json()
+        created_conv_ids.append(d_emerg["conversation_id"])
+        assert d_emerg["triage_level"] == "emergency"
+        assert "emergency" in d_emerg["reply"].lower()
+        assert "could you tell me:" not in d_emerg["reply"].lower()
+
+        # 3. Symptom query -> clarifying questions, never auto-recommends tablets/antibiotics
+        r_sym = client.post(
+            "/api/chat/message",
+            json={"panel": "customer", "message": "I have a headache. Which tablet should I choose?"},
+            headers=headers,
+        )
+        assert r_sym.status_code == 200
+        d_sym = r_sym.json()
+        conv_id = d_sym["conversation_id"]
+        created_conv_ids.append(conv_id)
+        assert "could you tell me:" in d_sym["reply"].lower()
+        assert "allergies" in d_sym["reply"].lower()
+
+        # 4. Multi-turn follow-up -> safe general guidance
+        r_follow = client.post(
+            "/api/chat/message",
+            json={"panel": "customer", "conversation_id": conv_id, "message": "Mild for 1 day, no fever, no allergies, adult"},
+            headers=headers,
+        )
+        assert r_follow.status_code == 200
+        assert "pharmacist or doctor" in r_follow.json()["reply"].lower()
+
+        # 5. Live inventory query
+        r_inv = client.post(
+            "/api/chat/message",
+            json={"panel": "customer", "conversation_id": conv_id, "message": "Is Paracetamol available near me?"},
+            headers=headers,
+        )
+        assert r_inv.status_code == 200
+        assert "paracetamol" in r_inv.json()["reply"].lower()
+    finally:
+        if created_conv_ids and settings.MONGODB_URI:
+            from app.db.mongodb import MongoDBManager
+            if MongoDBManager.is_connected:
+                mc = pymongo.MongoClient(settings.MONGODB_URI, tlsCAFile=certifi.where())
+                try:
+                    mc[settings.MONGODB_DB_NAME]["chat_conversations"].delete_many({"id": {"$in": list(set(created_conv_ids))}})
+                finally:
+                    mc.close()

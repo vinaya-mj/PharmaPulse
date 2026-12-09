@@ -20,13 +20,13 @@ export const CustomerChatbot = () => {
     {
       id: 'welcome',
       sender: 'assistant',
-      text: "Hello! I am your dedicated Customer AI Assistant. I can help you search medicines, check real-time store availability, compare generic alternatives, and track your QR reservations. What can I find for you?",
+      text: "Hello! I'm your PharmaPulse Health Assistant. I can help you understand general medicine information, explore medicine availability and learn when to seek professional medical advice. What would you like help with today?",
       timestamp: new Date().toISOString(),
       suggestions: [
-        "Is Paracetamol or Dolo 650 in stock nearby?",
-        "How do I reserve medicines with a QR code?",
-        "What generic alternatives can save me money?",
-        "Where can I find nearby open pharmacies?",
+        "I have a headache. Which tablet should I choose?",
+        "Is Paracetamol available near me?",
+        "What is Paracetamol used for and what are its side effects?",
+        "When should I consult a doctor?",
       ],
     },
   ]);
@@ -111,13 +111,12 @@ export const CustomerChatbot = () => {
       {
         id: 'welcome',
         sender: 'assistant',
-        text: "Conversation cleared. Hello! I am your dedicated Customer AI Assistant. What medicine or pharmacy information can I help you find?",
+        text: "Conversation cleared. Hello! I'm your PharmaPulse Health Assistant. What general medicine or availability question can I help you with today?",
         timestamp: new Date().toISOString(),
         suggestions: [
-          "Is Paracetamol or Dolo 650 in stock nearby?",
-          "How do I reserve medicines with a QR code?",
-          "What generic alternatives can save me money?",
-          "Where can I find nearby open pharmacies?",
+          "I have a headache. Which tablet should I choose?",
+          "Is Paracetamol available near me?",
+          "When should I consult a doctor?",
         ],
       },
     ]);
@@ -199,10 +198,10 @@ export const CustomerChatbot = () => {
                 <Users className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h3 className="text-sm font-black tracking-tight leading-tight">Customer AI Assistant</h3>
+                <h3 className="text-sm font-black tracking-tight leading-tight">PharmaPulse Health Assistant</h3>
                 <div className="flex items-center gap-1.5 text-[10px] text-white/85">
                   <span className="w-1.5 h-1.5 bg-emerald-300 rounded-full animate-ping" />
-                  <span>Real-time Live Inventory Connected</span>
+                  <span>Live Medicine Inventory &amp; Safety Triage</span>
                 </div>
               </div>
             </div>
@@ -225,11 +224,8 @@ export const CustomerChatbot = () => {
             </div>
           </div>
 
-          <div className="px-3.5 py-1.5 bg-blue-50/80 border-b border-blue-100 flex items-center justify-between text-[11px]">
-            <span className="font-bold text-blue-950">Patient & Public Support</span>
-            <span className="text-[10px] text-blue-700 font-extrabold bg-blue-100 px-2 py-0.5 rounded-md border border-blue-200">
-              ● Customer Context
-            </span>
+          <div className="px-3.5 py-1.5 bg-amber-50/90 border-b border-amber-200 text-[10px] text-amber-900 font-medium leading-snug">
+            <strong>Medical Safety Disclaimer:</strong> General health information only — not a medical diagnosis or prescription. For emergencies, seek immediate medical care.
           </div>
 
           <div className="flex-1 p-4 overflow-y-auto space-y-3.5 bg-slate-50/50">

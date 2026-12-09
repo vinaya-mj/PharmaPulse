@@ -16,7 +16,6 @@ import {
   Clock,
   ArrowRight,
   Package,
-  Film,
   Pill,
   TrendingUp,
   Tag,
@@ -26,7 +25,6 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/client';
 import { StatusBadge } from '../../components/StatusBadge';
-import { TutorialModal } from '../../components/TutorialModal';
 
 export const CustomerDashboard = () => {
   const { user } = useAuth();
@@ -38,7 +36,6 @@ export const CustomerDashboard = () => {
   const [nearbyPharmacies, setNearbyPharmacies] = useState([]);
   const [liveMedicines, setLiveMedicines] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [tutorialOpen, setTutorialOpen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -88,15 +85,6 @@ export const CustomerDashboard = () => {
               <ShieldCheck className="w-3.5 h-3.5 text-[#087F8C]" />
               <span>PharmaPulse Live Pharmacy Stock Network</span>
             </div>
-            <button
-              type="button"
-              onClick={() => setTutorialOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 h-8 bg-[#F7F9FC] hover:bg-[#EDF9F8] border border-[#E5EAF0] rounded-lg text-[12px] font-semibold text-[#172B4D] transition-colors cursor-pointer"
-              title="Watch Customer Tutorial"
-            >
-              <Film className="w-3.5 h-3.5 text-[#087F8C]" />
-              <span>Watch Tutorial</span>
-            </button>
           </div>
           <h1 className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[#172B4D]">
             Welcome back, {user?.full_name || 'Patient'}
@@ -366,12 +354,6 @@ export const CustomerDashboard = () => {
           </div>
         </div>
       </div>
-
-      <TutorialModal
-        isOpen={tutorialOpen}
-        onClose={() => setTutorialOpen(false)}
-        initialTab="customer"
-      />
     </div>
   );
 };

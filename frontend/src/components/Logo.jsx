@@ -49,10 +49,10 @@ export const Logo = ({
 
   return (
     <div className={`inline-flex items-center gap-2.5 sm:gap-3 group select-none ${animationClass} ${className}`}>
-      {/* PharmaPulse Brand Emblem (Uncropped, object-contain, visible on light & dark surfaces) */}
+      {/* PharmaPulse Brand Emblem (Square container with subtly rounded corners, object-contain) */}
       <div
         data-navbar-logo-icon={isNavbarLogo ? 'true' : undefined}
-        className={`relative ${iconSizeMap[size] || iconSizeMap.md} rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-white/95 p-0.5 ring-1 ring-sky-200/70 shadow-sm shadow-sky-500/15 transition-all duration-300 ease-out group-hover:scale-105 group-hover:shadow-[0_4px_16px_rgba(2,132,199,0.28)] ${imgClassName}`}
+        className={`relative ${iconSizeMap[size] || iconSizeMap.md} rounded-xl overflow-hidden shrink-0 flex items-center justify-center bg-white/95 p-1 ring-1 ring-sky-200/70 shadow-sm shadow-sky-500/15 transition-all duration-300 ease-out group-hover:scale-105 group-hover:shadow-[0_4px_16px_rgba(2,132,199,0.28)] ${imgClassName}`}
       >
         <img
           src="/pharmapulse-icon.png?v=20261129b"

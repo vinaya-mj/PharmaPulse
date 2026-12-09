@@ -2,17 +2,49 @@ import difflib
 import json
 import os
 import re
+import time
 import urllib.request
 import urllib.error
 from datetime import date, datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel, Field, field_validator
 
 from app.core.config import settings
 from app.core.deps import get_optional_user, UserProxy
 from app.db.mongodb import get_mongo_db, MongoDBManager
 
 router = APIRouter(prefix="/api/chat", tags=["ai-chatbot"])
+
+_CHAT_RATE_BUCKETS: dict[str, list[float]] = {}
+CHAT_RATE_LIMIT_MAX = 25
+CHAT_RATE_LIMIT_WINDOW_SEC = 60
+
+EMERGENCY_PATTERNS = [
+    r"\b(sudden|worst|thunderclap|extremely severe)\b.*\bheadache\b",
+    r"\bheadache\b.*\b(weakness|numbness|difficulty speaking|slurred|vision loss|confusion)\b",
+    r"\b(loss of consciousness|unconscious|fainted|passed out|seizure)\b",
+    r"\b(severe allergic|anaphylaxis|swelling of (face|throat|lips|tongue)|throat swelling)\b",
+    r"\b(difficulty breathing|trouble breathing|shortness of breath|cannot breathe|can't breathe)\b",
+    r"\b(severe chest pain|chest pain|chest tightness|pain radiating)\b",
+]
+
+
+def _detect_emergency_red_flags(message: str) -> bool:
+    text = (message or "").lower()
+    return any(re.search(pat, text) for pat in EMERGENCY_PATTERNS)
+
+
+def _check_rate_limit(key: str) -> None:
+    now = time.time()
+    bucket = _CHAT_RATE_BUCKETS.get(key, [])
+    bucket = [t for t in bucket if now - t < CHAT_RATE_LIMIT_WINDOW_SEC]
+    if len(bucket) >= CHAT_RATE_LIMIT_MAX:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many messages sent in a short time. Please wait a few seconds before sending another question.",
+        )
+    bucket.append(now)
+    _CHAT_RATE_BUCKETS[key] = bucket
 
 
 class ChatMessagePayload(BaseModel):
@@ -21,17 +53,25 @@ class ChatMessagePayload(BaseModel):
     conversation_id: int | None = None
     lang: str | None = "en"
 
+    @field_validator("message")
+    @classmethod
+    def validate_non_empty_message(cls, v: str) -> str:
+        cleaned = (v or "").strip()
+        if not cleaned:
+            raise ValueError("Message cannot be empty")
+        return cleaned
+
 
 # Panel Personas and System Configurations
 PANEL_CONFIGS = {
     "customer": {
-        "assistant_name": "PharmaPulse Customer Assistant",
-        "welcome_message": "Hello! I am your dedicated Customer AI Assistant. I can help you search medicines, check real-time store availability, compare generic alternatives, and track your QR reservations. How can I assist you today?",
+        "assistant_name": "PharmaPulse Health Assistant",
+        "welcome_message": "Hello! I'm your PharmaPulse Health Assistant. I can help you understand general medicine information, explore medicine availability and learn when to seek professional medical advice. What would you like help with today?",
         "suggested_questions": [
-            "Is Paracetamol or Dolo 650 in stock nearby?",
-            "How do I reserve medicines with a QR code?",
-            "What generic alternatives can save me money?",
-            "How do I find open pharmacies near me?",
+            "I have a headache. Which tablet should I choose?",
+            "Is Paracetamol available near me?",
+            "What is Paracetamol used for and what are its side effects?",
+            "When should I consult a doctor?",
         ],
     },
     "pharmacy": {
@@ -306,14 +346,15 @@ async def _handle_customer_query(msg: str, user, db, history: list[dict]) -> tup
                 lines.append(f"  - **{p.get('name')}** ({p.get('city') or 'Bengaluru'}, {p.get('address') or ''}): **{b.get('quantity')} units** @ **₹{float(b.get('selling_price', 0)):.2f}** (Expiry: {exp_disp})")
 
             lines.append("\n**What you can do:**")
-            lines.append("1. **Reserve Stock:** You can reserve this medicine on the **Search Medicines** page with a unique QR code valid for **48 hours**.")
+            lines.append("1. **Reserve Stock:** You can reserve this medicine on the **Search Medicines** (`/customer/search`) page with a unique QR code valid for **48 hours**.")
             if alts:
-                lines.append(f"2. **Save with Generic Alternatives:** Medically equivalent alternative **{alts[0].get('name')}** is available with potential savings up to 45%.")
+                lines.append(f"2. **Generic Alternatives:** Equivalent generic option **{alts[0].get('name')}** shares the same active composition ({matched_med.get('composition')}).")
+            lines.append("\n⚕️ *Safety Reminder: Medicine availability does not mean a medicine is suitable for you. Please confirm suitability, dosage, and allergies with a qualified doctor or pharmacist.*")
 
             suggestions = [
+                f"What is {matched_med.get('name')} used for and what are its side effects?",
                 f"How do I reserve {matched_med.get('name')} with QR?",
-                f"Show generic alternatives for {matched_med.get('name')}",
-                "Where can I find nearby open pharmacies?",
+                "When should I consult a doctor?",
             ]
             return "\n".join(lines), suggestions
         else:
@@ -331,41 +372,87 @@ async def _handle_customer_query(msg: str, user, db, history: list[dict]) -> tup
                 "Search other medicines in stock",
             ]
 
-    # 2. Check for symptom/category matching (fever, pain, infection, cold, diabetes, bp)
-    for symptom, cats in SYMPTOM_CATEGORY_MAP.items():
-        if symptom in msg:
-            cat_meds = await db["medicines"].find({"category": {"$in": cats}}).to_list(length=30)
-            c_med_ids = [m["id"] for m in cat_meds]
-            c_batches = await db["medicine_batches"].find({
-                "medicine_id": {"$in": c_med_ids},
-                "quantity": {"$gt": 0},
-                "is_recalled": {"$ne": True},
-            }).sort("selling_price", 1).to_list(length=20)
-            c_batches = [b for b in c_batches if not b.get("expiry_date") or str(b.get("expiry_date")) > today_str]
+    # 2. Medically safe symptom-based conversation (never auto-recommend tablets or antibiotics)
+    symptom_keywords = {
+        "headache": "headache",
+        "migraine": "headache",
+        "fever": "fever",
+        "temperature": "fever",
+        "cough": "cough",
+        "cold": "cold or nasal symptoms",
+        "runny nose": "cold or nasal symptoms",
+        "stomach pain": "stomach pain",
+        "abdominal pain": "stomach pain",
+        "acidity": "acidity or stomach discomfort",
+        "sore throat": "sore throat",
+        "body pain": "body pain",
+    }
+    matched_symptom = next((label for kw, label in symptom_keywords.items() if kw in msg), None)
+    already_asked_triage = any(
+        "could you tell me:" in (h.get("content") or "").lower()
+        for h in history[-4:]
+        if h.get("role") == "assistant"
+    )
 
-            c_pharm_ids = list({b["pharmacy_id"] for b in c_batches if b.get("pharmacy_id")})
-            c_pharms = await db["pharmacies"].find({"id": {"$in": c_pharm_ids}, "status": {"$in": ["approved", "verified"]}}).to_list(length=len(c_pharm_ids) + 5)
-            c_pharm_map = {p["id"]: p for p in c_pharms}
-            c_med_map = {m["id"]: m for m in cat_meds}
+    if matched_symptom and not already_asked_triage:
+        reply = (
+            f"I'm sorry you're experiencing **{matched_symptom}**. I can provide general health information, "
+            "but I cannot diagnose medical conditions or prescribe medication.\n\n"
+            "Could you tell me:\n"
+            f"1. How long have you had the {matched_symptom}?\n"
+            "2. Is it mild, moderate, or severe?\n"
+            "3. Do you have fever, vomiting, breathing difficulty, or vision changes?\n"
+            "4. Have you taken any medicine already?\n"
+            "5. Do you have any allergies, existing medical conditions (such as liver, kidney, stomach ulcer, or asthma), pregnancy/breastfeeding, or is this for a child or elderly person?"
+        )
+        return reply, [
+            "Mild for 1 day, no fever or vomiting, no allergies (adult)",
+            "When should I consult a doctor?",
+            "Is Paracetamol available near me?",
+        ]
 
-            matching_meds = [
-                (c_med_map[b["medicine_id"]], b, c_pharm_map[b["pharmacy_id"]])
-                for b in c_batches
-                if b.get("medicine_id") in c_med_map and b.get("pharmacy_id") in c_pharm_map
+    if already_asked_triage and any(
+        w in msg for w in ["day", "hour", "mild", "moderate", "severe", "allergy", "allergies", "no fever", "adult", "child", "pregnant", "taken"]
+    ):
+        reply = (
+            "Thank you for sharing those details. Here is general, non-prescriptive health information:\n\n"
+            "• **General Care:** Rest, adequate hydration, and avoiding known triggers can help with mild symptoms.\n"
+            "• **Before Using Any OTC Medicine:** Always check active ingredients to avoid accidental double-dosing, and verify with a **licensed pharmacist or doctor** if you have allergies, stomach ulcers, liver/kidney conditions, or take regular medications.\n"
+            "• **Special Groups & Antibiotics:** Extra medical caution is required for **children, pregnant or breastfeeding individuals, and older adults**. Never take **antibiotics** without a valid doctor's prescription.\n"
+            "• **When to See a Doctor:** Seek prompt medical evaluation if symptoms worsen, last more than 2–3 days, or come with high fever, persistent vomiting, severe pain, or breathing trouble."
+        )
+        return reply, [
+            "Is Paracetamol available near me?",
+            "When should I consult a doctor?",
+            "Find nearby verified pharmacies",
+        ]
+
+    # 3. Educational questions: when to consult a doctor / medicine differences
+    if any(w in msg for w in ["consult a doctor", "see a doctor", "when should i see", "difference between"]):
+        if "difference between" in msg:
+            reply = (
+                "### Comparing Medicines Safely\n\n"
+                "Medicines can differ in their **active ingredient**, **mechanism of action**, **dosage strength**, **side-effect profile**, and **contraindications** (for example, liver vs. stomach/kidney considerations).\n\n"
+                "• Use **Price Comparison** (`/customer/price-comparison`) in PharmaPulse to compare verified generic equivalents that share the exact same active composition.\n"
+                "• Always ask a **doctor or pharmacist** before switching between different active ingredients."
+            )
+            return reply, [
+                "Is Paracetamol available near me?",
+                "When should I consult a doctor?",
             ]
-
-            if matching_meds:
-                lines = [f"### In-Stock Medicines for {symptom.capitalize()} ({', '.join(cats)}):"]
-                seen = set()
-                for m, b, p in matching_meds:
-                    if m["id"] in seen:
-                        continue
-                    seen.add(m["id"])
-                    lines.append(f"• **{m.get('name')}** (Brand: {m.get('brand') or 'Generic'}) – **{b.get('quantity')} units** @ **₹{float(b.get('selling_price', 0)):.2f}** at **{p.get('name')}**")
-                    if len(seen) >= 4:
-                        break
-                lines.append("\n⚠️ **Clinical Note:** Consult a licensed healthcare provider before taking any medication. You can reserve any in-stock item using QR codes on the Search page.")
-                return "\n".join(lines), ["How does QR reservation work?", "Find nearby pharmacies"]
+        reply = (
+            "### When to Consult a Doctor\n\n"
+            "You should consult a qualified doctor if:\n"
+            "• Symptoms are **severe, worsening, or last longer than 2–3 days**.\n"
+            "• You have a **high or persistent fever**, repeated vomiting, or inability to keep fluids down.\n"
+            "• The patient is a **young child, pregnant/breastfeeding, or elderly**, or has chronic conditions (heart, liver, kidney, diabetes, asthma).\n"
+            "• You need **prescription medicines or antibiotics** — never start antibiotics without a medical evaluation.\n\n"
+            "🚨 **Emergency Signs:** Seek immediate emergency care for chest pain, trouble breathing, sudden severe headache, confusion, fainting, or severe allergic swelling."
+        )
+        return reply, [
+            "I have a headache. Which tablet should I choose?",
+            "Is Paracetamol available near me?",
+        ]
 
     # 3. QR Reservation questions
     if any(w in msg for w in ["reserve", "qr", "reservation", "hold", "booking", "pickup", "counter", "collect", "dispense"]):
@@ -1200,18 +1287,20 @@ def get_chat_config(panel: str, lang: str = "en"):
 
 @router.post("/message")
 async def send_chat_message(
+    request: Request,
     payload: ChatMessagePayload,
     db = Depends(get_mongo_db),
     user = Depends(get_optional_user),
 ):
     """
-    Handles panel-specific chatbot messaging.
-    Connects to external LLM if configured, and always has the intelligent domain engine fallback.
-    Understands questions, maintains conversation history, and never returns generic canned responses.
+    Handles panel-specific chatbot messaging with rate limiting, emergency red-flag triage,
+    medical safety guardrails, live MongoDB inventory grounding, and optional external LLM.
     """
+    rate_key = f"user:{user.id}" if user else f"ip:{request.client.host if request.client else 'unknown'}"
+    _check_rate_limit(rate_key)
+
     panel = payload.panel.lower().strip()
     cfg = PANEL_CONFIGS.get(panel, PANEL_CONFIGS["customer"])
-    live_context = await _gather_live_context(panel, user, db)
 
     # 1. Load or initialize conversation in MongoDB
     conv = None
@@ -1232,12 +1321,40 @@ async def send_chat_message(
         await db["chat_conversations"].insert_one(conv)
 
     history = list(conv.get("messages") or [])
+    msg_clean = payload.message.strip().lower()
 
-    # 2. Generate natural language domain response
+    # 2. Immediate emergency triage for customer health red flags (never delayed by questions or LLM)
+    if panel == "customer" and _detect_emergency_red_flags(msg_clean):
+        emergency_reply = (
+            "🚨 **Seek Emergency Medical Care Immediately**\n\n"
+            "The symptoms you described (such as severe chest pain, difficulty breathing, sudden severe headache, "
+            "confusion, fainting, neurological changes, or severe allergic swelling) can be **medical emergencies**.\n\n"
+            "• **Call emergency services immediately** (e.g., **112 / 108** in India or local emergency number) or go to the nearest hospital emergency department.\n"
+            "• **Do not wait** or attempt to self-treat with over-the-counter medicines."
+        )
+        history.append({"role": "user", "content": payload.message, "timestamp": datetime.now(timezone.utc).isoformat()})
+        history.append({"role": "assistant", "content": emergency_reply, "timestamp": datetime.now(timezone.utc).isoformat()})
+        await db["chat_conversations"].update_one({"id": conv["id"]}, {"$set": {"messages": history[-20:], "updated_at": now_iso}})
+        return {
+            "status": "success",
+            "conversation_id": conv["id"],
+            "panel": panel,
+            "assistant_name": cfg["assistant_name"],
+            "triage_level": "emergency",
+            "ai_provider_configured": bool(
+                settings.GEMINI_API_KEY or settings.GOOGLE_API_KEY or settings.OPENAI_API_KEY
+                or os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or os.getenv("OPENAI_API_KEY")
+            ),
+            "reply": emergency_reply,
+            "suggestions": ["Find nearby verified pharmacies"],
+            "timestamp": datetime.now(timezone.utc),
+        }
+
+    live_context = await _gather_live_context(panel, user, db)
+
+    # 3. Generate natural language domain response
     domain_reply = None
     suggested_followups = []
-
-    msg_clean = payload.message.strip().lower()
 
     if panel == "customer":
         domain_reply, suggested_followups = await _handle_customer_query(msg_clean, user, db, history)
@@ -1248,19 +1365,20 @@ async def send_chat_message(
     elif panel == "prediction":
         domain_reply, suggested_followups = _handle_prediction_query(msg_clean, user, db, history)
 
-    # 3. Attempt external AI model if key is present
+    # 4. Attempt external AI model if key is present
     system_instructions = (
         f"You are {cfg['assistant_name']}, the dedicated AI assistant for the {panel.upper()} panel of PharmaPulse. "
         "PharmaPulse is an AI-based medicine shortage prediction and expiry waste reduction platform. "
         f"Scope rule: You only answer questions relevant to the {panel.upper()} panel. "
-        "Strict Rule: Never diagnose diseases, prescribe medications, or recommend unverified drug substitutions. "
-        "Ground your answers in the database metrics provided."
+        "Medical Safety Rules: Never diagnose diseases, never prescribe prescription medicines, never recommend antibiotics without a valid prescription, "
+        "never fabricate medicine names, dosages, prices, or stock availability. Always check allergies/contraindications and warn for children, pregnancy, breastfeeding, and elderly patients. "
+        "For emergency red-flag symptoms, immediately advise emergency care. Ground inventory answers strictly in the live database context provided."
     )
 
-    ai_reply = _query_ai_model(system_instructions, payload.message, live_context, history)
+    ai_reply = _query_ai_model(system_instructions, payload.message, live_context, history[-8:])
     final_reply = ai_reply or domain_reply
 
-    # 4. Append messages to conversation history
+    # 5. Append messages to conversation history (bounded to last 20 turns)
     history.append({
         "role": "user",
         "content": payload.message,
@@ -1274,7 +1392,7 @@ async def send_chat_message(
 
     await db["chat_conversations"].update_one(
         {"id": conv["id"]},
-        {"$set": {"messages": history, "updated_at": now_iso}}
+        {"$set": {"messages": history[-20:], "updated_at": now_iso}}
     )
 
     return {
@@ -1282,6 +1400,11 @@ async def send_chat_message(
         "conversation_id": conv["id"],
         "panel": panel,
         "assistant_name": cfg["assistant_name"],
+        "triage_level": "standard",
+        "ai_provider_configured": bool(
+            settings.GEMINI_API_KEY or settings.GOOGLE_API_KEY or settings.OPENAI_API_KEY
+            or os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or os.getenv("OPENAI_API_KEY")
+        ),
         "reply": final_reply,
         "suggestions": suggested_followups,
         "timestamp": datetime.now(timezone.utc),
