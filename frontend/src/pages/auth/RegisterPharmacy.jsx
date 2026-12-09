@@ -302,13 +302,22 @@ export const RegisterPharmacy = () => {
                       required
                       value={form.full_name}
                       onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white"
-                      placeholder="e.g. Dr. Rajesh Kumar"
+                      onBlur={() => setForm((prev) => ({ ...prev, full_name: prev.full_name.trim() }))}
+                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#087F8C] focus:bg-white"
+                      placeholder="Enter owner's full name"
                     />
+                    {form.full_name.trim().length > 0 &&
+                      (form.full_name.trim().length < 2 ||
+                        /^[\d\s\-_.]+$/.test(form.full_name.trim()) ||
+                        !/[A-Za-z\u00C0-\u024F\u0900-\u0D7F]/.test(form.full_name.trim())) && (
+                        <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                          Enter a valid personal name (cannot be numbers only).
+                        </p>
+                      )}
                   </div>
 
                   <div>
-                    <label className="block text-navy-900 uppercase tracking-wider mb-1.5">
+                    <label className="block text-[#172B4D] uppercase tracking-wider mb-1.5">
                       Email Address (Login ID) *
                     </label>
                     <input
@@ -316,9 +325,9 @@ export const RegisterPharmacy = () => {
                       required
                       disabled={Boolean(verificationToken)}
                       value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed"
-                      placeholder="e.g. apollo.indiranagar@pharma.com"
+                      onChange={(e) => setForm({ ...form, email: e.target.value.trimStart() })}
+                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#087F8C] focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed"
+                      placeholder="abc@gmail.com"
                     />
                   </div>
 
@@ -332,17 +341,32 @@ export const RegisterPharmacy = () => {
                   </div>
 
                   <div>
-                    <label className="block text-navy-900 uppercase tracking-wider mb-1.5">
+                    <label className="block text-[#172B4D] uppercase tracking-wider mb-1.5">
                       Registered Mobile Number *
                     </label>
-                    <input
-                      type="tel"
-                      required
-                      value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value, contact_phone: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white"
-                      placeholder="e.g. 9876543210"
-                    />
+                    <div className="flex rounded-xl overflow-hidden border border-slate-200 bg-slate-50 focus-within:ring-2 focus-within:ring-[#087F8C] focus-within:bg-white">
+                      <span className="inline-flex items-center px-3 bg-slate-100 border-r border-slate-200 text-xs font-bold text-[#172B4D] select-none shrink-0">
+                        +91
+                      </span>
+                      <input
+                        type="tel"
+                        inputMode="numeric"
+                        required
+                        maxLength={10}
+                        value={form.phone}
+                        onChange={(e) => {
+                          const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+                          setForm({ ...form, phone: digits, contact_phone: digits });
+                        }}
+                        className="w-full px-3.5 py-2.5 bg-transparent focus:outline-none"
+                        placeholder="eg : 9876543210"
+                      />
+                    </div>
+                    {form.phone.length > 0 && !/^[6-9]\d{9}$/.test(form.phone) && (
+                      <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                        Enter a valid 10-digit Indian mobile number.
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -656,8 +680,16 @@ export const RegisterPharmacy = () => {
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={loading || !verificationToken || !isStrong || !passwordsMatch || !documentFile || !declarationAgreed}
-                className="w-full py-4 px-6 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs sm:text-sm font-black transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={
+                  loading ||
+                  !verificationToken ||
+                  !isStrong ||
+                  !passwordsMatch ||
+                  !documentFile ||
+                  !declarationAgreed ||
+                  !/^[6-9]\d{9}$/.test(form.phone)
+                }
+                className="w-full py-4 px-6 bg-[#087F8C] hover:bg-[#066B76] text-white rounded-2xl text-xs sm:text-sm font-black transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

@@ -31,6 +31,7 @@ export const PharmacyVerification = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
+  const [docActionId, setDocActionId] = useState(null);
   const [toast, setToast] = useState(null);
 
   // Status Action Modal State
@@ -133,31 +134,51 @@ export const PharmacyVerification = () => {
   };
 
   const downloadLicenseDocument = async (pharmacyId, docName) => {
+    setDocActionId(`dl-${pharmacyId}`);
     try {
       const response = await api.get(`/admin/pharmacies/${pharmacyId}/license-document?download=true`, {
         responseType: 'blob',
       });
 
       const blob = response.data;
+      if (!blob || blob.size === 0 || blob.type === 'text/html' || blob.type === 'application/json') {
+        throw new Error('Invalid document payload');
+      }
+
+      const disposition = response.headers?.['content-disposition'] || '';
+      const match = disposition.match(/filename="?([^";]+)"?/i);
+      const resolvedName = (match && match[1]) || docName || `license-doc-${pharmacyId}.pdf`;
+
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = docName || `license-doc-${pharmacyId}.pdf`;
+      a.download = resolvedName;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
     } catch (err) {
-      setToast({ type: 'error', message: 'Could not download licence document. File may not be stored on server.' });
+      const detail = err?.response?.data instanceof Blob ? null : err?.response?.data?.detail;
+      setToast({
+        type: 'error',
+        message: detail || 'Could not download licence document. Ask the pharmacy owner to re-upload their document.',
+      });
+    } finally {
+      setDocActionId(null);
     }
   };
 
   const handlePreviewDocument = async (pharmacy) => {
+    setDocActionId(`view-${pharmacy.id}`);
     try {
       const res = await api.get(`/admin/pharmacies/${pharmacy.id}/license-document`, {
         responseType: 'blob',
       });
       const blob = res.data;
+      if (!blob || blob.size === 0 || blob.type === 'text/html' || blob.type === 'application/json') {
+        throw new Error('Invalid document payload');
+      }
+
       const blobUrl = URL.createObjectURL(blob);
       const filename = pharmacy.license_doc_name || `Licence-${pharmacy.drug_license_no}`;
       const ext = filename.split('.').pop()?.toLowerCase() || 'pdf';
@@ -174,8 +195,10 @@ export const PharmacyVerification = () => {
     } catch (err) {
       setToast({
         type: 'error',
-        message: 'Could not load document preview. The file may not be stored on the server.',
+        message: 'Could not load document preview. The file is unavailable in persistent storage.',
       });
+    } finally {
+      setDocActionId(null);
     }
   };
 
@@ -313,9 +336,8 @@ export const PharmacyVerification = () => {
             const isRejected = p.status === 'rejected';
             const isSuspended = p.status === 'suspended';
 
-            const hasDoc = Boolean(
-              p.has_license_doc || p.has_document || p.license_doc_name || p.document_url
-            );
+            const hasDoc = Boolean(p.has_license_doc || p.has_document);
+            const docMissing = Boolean(p.doc_missing_from_storage);
 
             return (
               <div
@@ -392,23 +414,30 @@ export const PharmacyVerification = () => {
                         <div className="flex items-center gap-1.5 ml-2">
                           <button
                             type="button"
+                            disabled={docActionId === `view-${p.id}`}
                             onClick={() => handlePreviewDocument(p)}
-                            className="px-2.5 py-1 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all shadow-2xs cursor-pointer"
+                            className="px-2.5 py-1 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all shadow-2xs cursor-pointer disabled:opacity-60"
                             title="Open in-app preview"
                           >
                             <Eye className="w-3.5 h-3.5 text-emerald-600" />
-                            <span>View</span>
+                            <span>{docActionId === `view-${p.id}` ? 'Loading...' : 'View'}</span>
                           </button>
                           <button
                             type="button"
+                            disabled={docActionId === `dl-${p.id}`}
                             onClick={() => downloadLicenseDocument(p.id, p.license_doc_name)}
-                            className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all shadow-2xs cursor-pointer"
+                            className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all shadow-2xs cursor-pointer disabled:opacity-60"
                             title="Download document"
                           >
                             <Download className="w-3.5 h-3.5" />
-                            <span>Download</span>
+                            <span>{docActionId === `dl-${p.id}` ? 'Downloading...' : 'Download'}</span>
                           </button>
                         </div>
+                      </div>
+                    ) : docMissing ? (
+                      <div className="flex items-center gap-1.5 p-2 px-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                        <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+                        <span>Legacy file unavailable ({p.license_doc_name || 'Document'}) — ask pharmacy to re-upload via Status Tracker</span>
                       </div>
                     ) : (
                       <div className="flex items-center gap-1.5 p-2 px-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">

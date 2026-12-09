@@ -1,7 +1,7 @@
 import os
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import FileResponse
+from urllib.parse import quote
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 
 from app.core.deps import normalize_history, require_roles, resolve_doc_path, UserProxy
@@ -9,19 +9,28 @@ from app.core.security import hash_password
 from app.db.mongodb import get_mongo_db, MongoDBManager
 from app.schemas.auth import ActiveToggle, AdminUserCreate, PharmacyOut, UserOut, VerifyPharmacy
 from app.services.audit_service import log_action
+from app.services.document_storage import (
+    has_persistent_or_local_doc,
+    migrate_local_documents_to_gridfs,
+    read_license_document,
+)
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 admin_only = require_roles("admin")
 
 
-async def _format_pharmacy(p: dict, db) -> dict:
-    resolved_path = resolve_doc_path(p.get("license_doc_path"))
-    has_doc = bool(resolved_path and os.path.exists(resolved_path))
-    ext = os.path.splitext(p.get("license_doc_name") or resolved_path or "")[1].lower() if has_doc else ""
+async def _format_pharmacy(p: dict, db, owner_map: dict[int, dict] | None = None) -> dict:
+    has_doc = has_persistent_or_local_doc(p)
+    doc_missing = bool((p.get("license_doc_name") or p.get("license_doc_path")) and not has_doc)
+    ext = os.path.splitext(p.get("license_doc_name") or p.get("license_doc_path") or "")[1].lower() if has_doc else ""
 
     owner_user = None
-    if p.get("owner_id"):
-        owner_user = await db["users"].find_one({"id": p["owner_id"]})
+    owner_id = p.get("owner_id")
+    if owner_id:
+        if owner_map is not None:
+            owner_user = owner_map.get(owner_id)
+        else:
+            owner_user = await db["users"].find_one({"id": owner_id})
 
     return {
         "id": p.get("id"),
@@ -37,9 +46,13 @@ async def _format_pharmacy(p: dict, db) -> dict:
         "pharmacy_type": p.get("pharmacy_type") or "Retail Pharmacy",
         "license_valid_until": p.get("license_valid_until"),
         "license_doc_name": p.get("license_doc_name"),
-        "license_doc_path": resolved_path,
+        "license_doc_path": p.get("license_doc_path"),
+        "license_doc_storage": p.get("license_doc_storage") or ("gridfs" if p.get("license_doc_gridfs_id") else "local"),
+        "license_doc_size": p.get("license_doc_size"),
+        "license_doc_uploaded_at": p.get("license_doc_uploaded_at"),
         "has_license_doc": has_doc,
         "has_document": has_doc,
+        "doc_missing_from_storage": doc_missing,
         "document_url": f"/api/admin/pharmacies/{p.get('id')}/license-document" if has_doc else None,
         "document_ext": ext,
         "latitude": p.get("latitude", 12.9716),
@@ -77,12 +90,14 @@ async def list_pharmacies(
         else:
             query_filter["status"] = normalized
 
-    cursor = db["pharmacies"].find(query_filter).sort("id", -1)
-    results = []
-    async for p in cursor:
-        formatted = await _format_pharmacy(p, db)
-        results.append(formatted)
-    return results
+    pharmacies = await db["pharmacies"].find(query_filter).sort("id", -1).to_list(length=500)
+    owner_ids = list({p["owner_id"] for p in pharmacies if p.get("owner_id")})
+    owner_map: dict[int, dict] = {}
+    if owner_ids:
+        owners = await db["users"].find({"id": {"$in": owner_ids}}).to_list(length=len(owner_ids))
+        owner_map = {u["id"]: u for u in owners if u.get("id") is not None}
+
+    return [await _format_pharmacy(p, db, owner_map=owner_map) for p in pharmacies]
 
 
 @router.get("/pharmacies/{pharmacy_id}")
@@ -108,28 +123,36 @@ async def get_license_document(
     if not pharmacy:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Pharmacy record not found")
 
-    resolved_path = resolve_doc_path(pharmacy.get("license_doc_path"))
-    if not resolved_path or not os.path.exists(resolved_path):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "License document not found or was not uploaded")
+    doc_result = await read_license_document(db, pharmacy)
+    if not doc_result:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND,
+            "License document is unavailable in persistent storage. Ask the pharmacy owner to re-upload their licence document.",
+        )
 
-    filename = pharmacy.get("license_doc_name") or os.path.basename(resolved_path)
-    ext = os.path.splitext(resolved_path)[1].lower()
-
-    media_types = {
-        ".pdf": "application/pdf",
-        ".png": "image/png",
-        ".jpg": "image/jpeg",
-        ".jpeg": "image/jpeg",
-    }
-    media_type = media_types.get(ext, "application/octet-stream")
+    file_bytes, filename, media_type = doc_result
     disposition = "attachment" if download else "inline"
+    encoded_name = quote(filename)
 
-    return FileResponse(
-        path=resolved_path,
-        filename=filename,
+    return Response(
+        content=file_bytes,
         media_type=media_type,
-        headers={"Content-Disposition": f'{disposition}; filename="{filename}"'},
+        headers={
+            "Content-Disposition": f"{disposition}; filename=\"{filename}\"; filename*=UTF-8''{encoded_name}",
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
     )
+
+
+@router.post("/pharmacies/migrate-documents")
+async def migrate_pharmacy_documents(
+    db = Depends(get_mongo_db),
+    admin: UserProxy = Depends(admin_only),
+):
+    summary = await migrate_local_documents_to_gridfs(db)
+    await log_action(db, admin.id, "migrate_pharmacy_documents", "pharmacy", 0, summary)
+    return summary
 
 
 @router.post("/pharmacies/{pharmacy_id}/verify")

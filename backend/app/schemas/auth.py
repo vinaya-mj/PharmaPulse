@@ -74,13 +74,29 @@ class CustomerRegister(BaseModel):
     password: str
     verification_token: str | None = None  # Validated on backend against verified email
 
+    @field_validator("full_name", mode="before")
+    @classmethod
+    def validate_full_name(cls, v: str) -> str:
+        cleaned = str(v or "").strip()
+        if len(cleaned) < 2:
+            raise ValueError("Full name must be at least 2 characters long")
+        if re.fullmatch(r"[\d\s\-_.]+", cleaned) or not re.search(r"[A-Za-z\u00C0-\u024F\u0900-\u0D7F]", cleaned):
+            raise ValueError("Full name must contain letters and cannot be numbers only")
+        return cleaned
+
     @field_validator("phone", mode="before")
     @classmethod
     def clean_phone_number(cls, v: str | None) -> str | None:
         if not v:
             return None
         cleaned = re.sub(r"[\s\-\(\)]", "", str(v).strip())
-        return cleaned if cleaned else None
+        if not cleaned:
+            return None
+        if cleaned.startswith("+91") and not re.fullmatch(r"\+91[6-9]\d{9}", cleaned):
+            raise ValueError("Please enter a valid 10-digit Indian mobile number after +91")
+        if re.fullmatch(r"\d{10}", cleaned) and not re.fullmatch(r"[6-9]\d{9}", cleaned):
+            raise ValueError("Please enter a valid 10-digit Indian mobile number")
+        return cleaned
 
     _pw = field_validator("password")(_check_password)
 

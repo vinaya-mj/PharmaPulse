@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
@@ -6,74 +6,84 @@ import { Layout } from './components/Layout';
 import { Logo } from './components/Logo';
 import { LogoAssemblyHero } from './components/LogoAssemblyHero';
 
-// Public Pages
+const lazyNamed = (loader, name) => lazy(() => loader().then((m) => ({ default: m[name] })));
+
+// Public Pages (LandingPage eager for instant FCP; secondary pages lazy)
 import { LandingPage } from './pages/public/LandingPage';
-import { AboutPage } from './pages/public/AboutPage';
-import { HowItWorksPage } from './pages/public/HowItWorksPage';
-import { SupportPage } from './pages/public/SupportPage';
-import { PrivacyPolicy } from './pages/public/PrivacyPolicy';
-import { TermsConditions } from './pages/public/TermsConditions';
+const AboutPage = lazyNamed(() => import('./pages/public/AboutPage'), 'AboutPage');
+const HowItWorksPage = lazyNamed(() => import('./pages/public/HowItWorksPage'), 'HowItWorksPage');
+const SupportPage = lazyNamed(() => import('./pages/public/SupportPage'), 'SupportPage');
+const PrivacyPolicy = lazyNamed(() => import('./pages/public/PrivacyPolicy'), 'PrivacyPolicy');
+const TermsConditions = lazyNamed(() => import('./pages/public/TermsConditions'), 'TermsConditions');
 
 // Auth Pages
 import { Login } from './pages/auth/Login';
-import { RegisterGateway } from './pages/auth/RegisterGateway';
-import { RegisterCustomer } from './pages/auth/RegisterCustomer';
-import { RegisterPharmacy } from './pages/auth/RegisterPharmacy';
-import { PharmacyStatusCheck } from './pages/auth/PharmacyStatusCheck';
-import { ForgotPassword } from './pages/auth/ForgotPassword';
+const PanelGuide = lazyNamed(() => import('./pages/shared/PanelGuide'), 'PanelGuide');
+const RegisterGateway = lazyNamed(() => import('./pages/auth/RegisterGateway'), 'RegisterGateway');
+const RegisterCustomer = lazyNamed(() => import('./pages/auth/RegisterCustomer'), 'RegisterCustomer');
+const RegisterPharmacy = lazyNamed(() => import('./pages/auth/RegisterPharmacy'), 'RegisterPharmacy');
+const PharmacyStatusCheck = lazyNamed(() => import('./pages/auth/PharmacyStatusCheck'), 'PharmacyStatusCheck');
+const ForgotPassword = lazyNamed(() => import('./pages/auth/ForgotPassword'), 'ForgotPassword');
 
-// Customer Pages
-import { CustomerDashboard } from './pages/customer/CustomerDashboard';
-import { SearchMedicines } from './pages/customer/SearchMedicines';
-import { NearbyPharmacies } from './pages/customer/NearbyPharmacies';
-import { MyRequests } from './pages/customer/MyRequests';
-import { RequestHistory } from './pages/customer/RequestHistory';
-import { CustomerNotifications } from './pages/customer/CustomerNotifications';
-import { UserProfile } from './pages/customer/UserProfile';
-import { SettingsPage } from './pages/customer/SettingsPage';
-import { CustomerSupport } from './pages/customer/CustomerSupport';
-import { PrescriptionAnalyzer } from './pages/customer/PrescriptionAnalyzer';
-import { MedicineDetails } from './pages/customer/MedicineDetails';
-import { PriceComparison } from './pages/customer/PriceComparison';
+// Customer Pages (Lazy Loaded)
+const CustomerDashboard = lazyNamed(() => import('./pages/customer/CustomerDashboard'), 'CustomerDashboard');
+const SearchMedicines = lazyNamed(() => import('./pages/customer/SearchMedicines'), 'SearchMedicines');
+const NearbyPharmacies = lazyNamed(() => import('./pages/customer/NearbyPharmacies'), 'NearbyPharmacies');
+const MyRequests = lazyNamed(() => import('./pages/customer/MyRequests'), 'MyRequests');
+const RequestHistory = lazyNamed(() => import('./pages/customer/RequestHistory'), 'RequestHistory');
+const CustomerNotifications = lazyNamed(() => import('./pages/customer/CustomerNotifications'), 'CustomerNotifications');
+const UserProfile = lazyNamed(() => import('./pages/customer/UserProfile'), 'UserProfile');
+const SettingsPage = lazyNamed(() => import('./pages/customer/SettingsPage'), 'SettingsPage');
+const CustomerSupport = lazyNamed(() => import('./pages/customer/CustomerSupport'), 'CustomerSupport');
+const PrescriptionAnalyzer = lazyNamed(() => import('./pages/customer/PrescriptionAnalyzer'), 'PrescriptionAnalyzer');
+const MedicineDetails = lazyNamed(() => import('./pages/customer/MedicineDetails'), 'MedicineDetails');
+const PriceComparison = lazyNamed(() => import('./pages/customer/PriceComparison'), 'PriceComparison');
 
-// Pharmacy Pages
-import { PharmacyDashboard } from './pages/pharmacy/Dashboard';
-import { PharmacyInventory } from './pages/pharmacy/Inventory';
-import { AddMedicineBatch } from './pages/pharmacy/AddMedicineBatch';
-import { BatchManagement } from './pages/pharmacy/BatchManagement';
-import { SalesManagement } from './pages/pharmacy/SalesManagement';
-import { LowStockAlerts } from './pages/pharmacy/LowStockAlerts';
-import { DemandForecast } from './pages/pharmacy/DemandForecast';
-import { ShortagePredictor } from './pages/pharmacy/ShortagePredictor';
-import { AIDemandAndShortagePredictions } from './pages/pharmacy/AIDemandAndShortagePredictions';
-import { ExpiryReduction } from './pages/pharmacy/ExpiryReduction';
-import { StockCoordination } from './pages/pharmacy/StockCoordination';
-import { InvoiceOCR } from './pages/pharmacy/InvoiceOCR';
-import { PharmacyCustomerRequests } from './pages/pharmacy/CustomerRequests';
-import { PharmacyExpiryReport } from './pages/pharmacy/ExpiryReport';
-import { PharmacyProfile } from './pages/pharmacy/PharmacyProfile';
-import { PharmacySettings } from './pages/pharmacy/PharmacySettings';
-import { PharmacySupport } from './pages/pharmacy/PharmacySupport';
-import { DeadStockDetection } from './pages/pharmacy/DeadStockDetection';
-import { PurchaseOrders } from './pages/pharmacy/PurchaseOrders';
-import { StockReconciliation } from './pages/pharmacy/StockReconciliation';
+// Pharmacy Pages (Lazy Loaded)
+const PharmacyDashboard = lazyNamed(() => import('./pages/pharmacy/Dashboard'), 'PharmacyDashboard');
+const PharmacyInventory = lazyNamed(() => import('./pages/pharmacy/Inventory'), 'PharmacyInventory');
+const AddMedicineBatch = lazyNamed(() => import('./pages/pharmacy/AddMedicineBatch'), 'AddMedicineBatch');
+const BatchManagement = lazyNamed(() => import('./pages/pharmacy/BatchManagement'), 'BatchManagement');
+const SalesManagement = lazyNamed(() => import('./pages/pharmacy/SalesManagement'), 'SalesManagement');
+const LowStockAlerts = lazyNamed(() => import('./pages/pharmacy/LowStockAlerts'), 'LowStockAlerts');
+const DemandForecast = lazyNamed(() => import('./pages/pharmacy/DemandForecast'), 'DemandForecast');
+const ShortagePredictor = lazyNamed(() => import('./pages/pharmacy/ShortagePredictor'), 'ShortagePredictor');
+const AIDemandAndShortagePredictions = lazyNamed(() => import('./pages/pharmacy/AIDemandAndShortagePredictions'), 'AIDemandAndShortagePredictions');
+const ExpiryReduction = lazyNamed(() => import('./pages/pharmacy/ExpiryReduction'), 'ExpiryReduction');
+const StockCoordination = lazyNamed(() => import('./pages/pharmacy/StockCoordination'), 'StockCoordination');
+const InvoiceOCR = lazyNamed(() => import('./pages/pharmacy/InvoiceOCR'), 'InvoiceOCR');
+const PharmacyCustomerRequests = lazyNamed(() => import('./pages/pharmacy/CustomerRequests'), 'PharmacyCustomerRequests');
+const PharmacyExpiryReport = lazyNamed(() => import('./pages/pharmacy/ExpiryReport'), 'PharmacyExpiryReport');
+const PharmacyProfile = lazyNamed(() => import('./pages/pharmacy/PharmacyProfile'), 'PharmacyProfile');
+const PharmacySettings = lazyNamed(() => import('./pages/pharmacy/PharmacySettings'), 'PharmacySettings');
+const PharmacySupport = lazyNamed(() => import('./pages/pharmacy/PharmacySupport'), 'PharmacySupport');
+const DeadStockDetection = lazyNamed(() => import('./pages/pharmacy/DeadStockDetection'), 'DeadStockDetection');
+const PurchaseOrders = lazyNamed(() => import('./pages/pharmacy/PurchaseOrders'), 'PurchaseOrders');
+const StockReconciliation = lazyNamed(() => import('./pages/pharmacy/StockReconciliation'), 'StockReconciliation');
 
-// Admin Pages
-import { AdminDashboard } from './pages/admin/AdminDashboard';
-import { CustomerManagement } from './pages/admin/CustomerManagement';
-import { PharmacyVerification } from './pages/admin/PharmacyVerification';
-import { PharmacyManagement } from './pages/admin/PharmacyManagement';
-import { MedicineCatalog } from './pages/admin/MedicineCatalog';
-import { ShortageReports } from './pages/admin/ShortageReports';
-import { AdminExpiryReports } from './pages/admin/AdminExpiryReports';
-import { NetworkCoordination } from './pages/admin/NetworkCoordination';
-import { UserManagement } from './pages/admin/UserManagement';
-import { AuditLogs } from './pages/admin/AuditLogs';
-import { AdminSettings } from './pages/admin/AdminSettings';
-import { AdminSupportManagement } from './pages/admin/AdminSupportManagement';
-import { ShortageHeatmap } from './pages/admin/ShortageHeatmap';
-import { MedicineRecallMonitoring } from './pages/admin/MedicineRecallMonitoring';
-import { RegionalSupplyAnalysis } from './pages/admin/RegionalSupplyAnalysis';
+// Admin Pages (Lazy Loaded)
+const AdminDashboard = lazyNamed(() => import('./pages/admin/AdminDashboard'), 'AdminDashboard');
+const CustomerManagement = lazyNamed(() => import('./pages/admin/CustomerManagement'), 'CustomerManagement');
+const PharmacyVerification = lazyNamed(() => import('./pages/admin/PharmacyVerification'), 'PharmacyVerification');
+const PharmacyManagement = lazyNamed(() => import('./pages/admin/PharmacyManagement'), 'PharmacyManagement');
+const MedicineCatalog = lazyNamed(() => import('./pages/admin/MedicineCatalog'), 'MedicineCatalog');
+const ShortageReports = lazyNamed(() => import('./pages/admin/ShortageReports'), 'ShortageReports');
+const AdminExpiryReports = lazyNamed(() => import('./pages/admin/AdminExpiryReports'), 'AdminExpiryReports');
+const NetworkCoordination = lazyNamed(() => import('./pages/admin/NetworkCoordination'), 'NetworkCoordination');
+const UserManagement = lazyNamed(() => import('./pages/admin/UserManagement'), 'UserManagement');
+const AuditLogs = lazyNamed(() => import('./pages/admin/AuditLogs'), 'AuditLogs');
+const AdminSettings = lazyNamed(() => import('./pages/admin/AdminSettings'), 'AdminSettings');
+const AdminSupportManagement = lazyNamed(() => import('./pages/admin/AdminSupportManagement'), 'AdminSupportManagement');
+const ShortageHeatmap = lazyNamed(() => import('./pages/admin/ShortageHeatmap'), 'ShortageHeatmap');
+const MedicineRecallMonitoring = lazyNamed(() => import('./pages/admin/MedicineRecallMonitoring'), 'MedicineRecallMonitoring');
+const RegionalSupplyAnalysis = lazyNamed(() => import('./pages/admin/RegionalSupplyAnalysis'), 'RegionalSupplyAnalysis');
+
+const PageLoader = () => (
+  <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
+    <Logo size="md" variant="loading" showText={false} />
+    <span className="w-5 h-5 border-2 border-[#087F8C] border-t-transparent rounded-full animate-spin" />
+  </div>
+);
 
 // Role Guard Component
 const ProtectedRoute = ({ allowedRoles, children }) => {
@@ -159,6 +169,7 @@ export const App = () => {
         {showAssembly && <LogoAssemblyHero onComplete={() => setShowAssembly(false)} />}
         <AuthProvider>
         <NotificationProvider>
+          <Suspense fallback={<PageLoader />}>
           <Routes>
             {/* Public Landing & Informational Pages */}
             <Route path="/" element={<LandingPage />} />
@@ -292,6 +303,14 @@ export const App = () => {
                 element={
                   <ProtectedRoute allowedRoles={['customer']}>
                     <CustomerSupport />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/customer/panel-guide"
+                element={
+                  <ProtectedRoute allowedRoles={['customer']}>
+                    <PanelGuide />
                   </ProtectedRoute>
                 }
               />
@@ -446,6 +465,14 @@ export const App = () => {
                 element={
                   <ProtectedRoute allowedRoles={['pharmacy_owner']}>
                     <PharmacySupport />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/pharmacy/panel-guide"
+                element={
+                  <ProtectedRoute allowedRoles={['pharmacy_owner']}>
+                    <PanelGuide />
                   </ProtectedRoute>
                 }
               />
@@ -637,11 +664,20 @@ export const App = () => {
                   </ProtectedRoute>
                 }
               />
+              <Route
+                path="/admin/panel-guide"
+                element={
+                  <ProtectedRoute allowedRoles={['admin']}>
+                    <PanelGuide />
+                  </ProtectedRoute>
+                }
+              />
             </Route>
 
             {/* 404 Catch All */}
             <Route path="*" element={<RootRedirect />} />
           </Routes>
+          </Suspense>
         </NotificationProvider>
       </AuthProvider>
     </BrowserRouter>

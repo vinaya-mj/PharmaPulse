@@ -35,6 +35,7 @@ import {
   DollarSign,
   Bot,
   LifeBuoy,
+  BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Logo } from './Logo';
@@ -78,6 +79,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
         { to: '/customer/profile', label: t('menu.profile', 'Profile'), icon: User, iconColor: 'text-[#087F8C]' },
         { to: '/customer/settings', label: t('menu.settings', 'Settings'), icon: Settings, iconColor: 'text-slate-600' },
         { to: '/customer/support', label: t('menu.helpAndSupport', 'Help & Support'), icon: LifeBuoy, iconColor: 'text-emerald-600' },
+        { to: '/customer/panel-guide', label: t('menu.panelGuide', 'Panel Guide & Features'), icon: BookOpen, iconColor: 'text-[#087F8C]' },
         { action: 'ai-assistant', label: t('menu.customerAiAssistant', 'Customer AI Assistant'), icon: Bot, iconColor: 'text-violet-600' },
         { action: 'tutorial', label: t('menu.platformTutorials', 'Platform Video Tutorials'), icon: Film, iconColor: 'text-blue-600' },
       ];
@@ -101,6 +103,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
         { to: '/pharmacy/profile', label: t('menu.pharmacyProfile', 'Pharmacy Profile'), icon: Building2, iconColor: 'text-[#087F8C]' },
         { to: '/pharmacy/settings', label: t('menu.settings', 'Settings'), icon: Settings, iconColor: 'text-slate-600' },
         { to: '/pharmacy/support', label: t('menu.helpAndSupport', 'Help & Support'), icon: LifeBuoy, iconColor: 'text-emerald-600' },
+        { to: '/pharmacy/panel-guide', label: t('menu.panelGuide', 'Panel Guide & Features'), icon: BookOpen, iconColor: 'text-[#087F8C]' },
         { action: 'ai-assistant', label: t('menu.pharmacyAiAssistant', 'Pharmacy AI Assistant'), icon: Bot, iconColor: 'text-violet-600' },
         { action: 'tutorial', label: t('menu.platformTutorials', 'Platform Video Tutorials'), icon: Film, iconColor: 'text-blue-600' },
       ];
@@ -122,6 +125,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
         { to: '/admin/reports', label: t('menu.reportsAndAnalytics', 'Reports & Analytics'), icon: FileCheck, iconColor: 'text-emerald-600' },
         { to: '/admin/support', label: t('menu.enquiryManagement', 'Enquiry & Support Management'), icon: LifeBuoy, iconColor: 'text-[#087F8C]' },
         { to: '/admin/settings', label: t('menu.settings', 'Settings'), icon: Settings, iconColor: 'text-slate-600' },
+        { to: '/admin/panel-guide', label: t('menu.panelGuide', 'Panel Guide & Features'), icon: BookOpen, iconColor: 'text-[#087F8C]' },
         { action: 'ai-assistant', label: t('menu.adminAiAssistant', 'Admin AI Assistant'), icon: Bot, iconColor: 'text-violet-600' },
       ];
     }
@@ -148,12 +152,13 @@ export const Sidebar = ({ isOpen, onClose }) => {
         aria-hidden={!isOpen}
       />
 
-      {/* Light-White Sidebar (Persistent 256px on Desktop, Slide-Out Drawer on Mobile/Tablet) */}
+      {/* Light-White Collapsible Sidebar (256px) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white text-[#202938] flex flex-col border-r border-[#E5EAF0] shadow-lg lg:shadow-none transform transition-transform duration-200 ease-out lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 max-w-[85vw] bg-white text-[#202938] flex flex-col border-r border-[#E5EAF0] shadow-lg lg:shadow-sm transform transition-transform duration-200 ease-out ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         aria-label="Sidebar Navigation"
+        aria-hidden={!isOpen}
       >
         {/* Top Branding */}
         <div className="h-16 px-4 border-b border-[#E5EAF0] flex items-center justify-between shrink-0">
@@ -163,7 +168,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="lg:hidden p-1.5 rounded-lg text-[#697586] hover:text-[#172B4D] hover:bg-[#F7F9FC] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#697586] hover:text-[#172B4D] hover:bg-[#F7F9FC] transition-colors cursor-pointer"
             title="Close Menu"
             aria-label="Close navigation menu"
           >
@@ -284,7 +289,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
             </button>
           </div>
           <p className="text-[10px] text-[#697586] leading-tight">
-            AI-Based Medicine Shortage Prediction & Expiry Waste Reduction
+            PharmaPulse Healthcare Platform
           </p>
         </div>
       </aside>

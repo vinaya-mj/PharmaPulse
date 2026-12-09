@@ -19,7 +19,6 @@ import {
   BellRing,
   PackageCheck,
   Clock,
-  Activity,
 } from 'lucide-react';
 import { PublicNavbar } from '../../components/PublicNavbar';
 import { PublicFooter } from '../../components/PublicFooter';
@@ -150,11 +149,6 @@ export const LandingPage = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               <div className="lg:col-span-7 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#DDF5EE] text-[#066671] text-[12px] font-semibold border border-[#B5E8DD]">
-                  <Activity className="w-3.5 h-3.5" />
-                  <span>AI-Based Medicine Shortage Prediction & Expiry Waste Reduction</span>
-                </div>
-
                 <h1 className="text-3xl sm:text-5xl font-extrabold text-[#172B4D] leading-[1.15] tracking-tight">
                   {t('landing.heroTitle', 'Predict Medicine Shortages. Eliminate Expiry Waste.')}
                 </h1>

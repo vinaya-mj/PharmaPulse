@@ -32,6 +32,7 @@ const ROUTE_TITLES = {
   '/customer/profile': 'My Profile',
   '/customer/settings': 'Settings',
   '/customer/support': 'Help & Support',
+  '/customer/panel-guide': 'Panel Guide & Features',
   '/pharmacy/dashboard': 'Pharmacy Dashboard',
   '/pharmacy/inventory': 'Medicine Inventory',
   '/pharmacy/add-medicine': 'Add Medicine & Batch',
@@ -48,6 +49,7 @@ const ROUTE_TITLES = {
   '/pharmacy/profile': 'Pharmacy Profile',
   '/pharmacy/settings': 'Pharmacy Settings',
   '/pharmacy/support': 'Help & Support',
+  '/pharmacy/panel-guide': 'Panel Guide & Features',
   '/admin/dashboard': 'Admin Dashboard',
   '/admin/verification': 'Pharmacy Verification',
   '/admin/licence-verification': 'Licence Verification',
@@ -62,9 +64,10 @@ const ROUTE_TITLES = {
   '/admin/reports': 'Reports & Analytics',
   '/admin/support': 'Enquiry & Support Management',
   '/admin/settings': 'Admin Settings',
+  '/admin/panel-guide': 'Panel Guide & Features',
 };
 
-export const Navbar = ({ onToggleSidebar }) => {
+export const Navbar = ({ sidebarOpen = false, onToggleSidebar }) => {
   const { user, role, logout } = useAuth();
   const { unreadCount } = useNotifications();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -108,29 +111,31 @@ export const Navbar = ({ onToggleSidebar }) => {
     <>
       <header className="h-16 bg-white border-b border-[#E5EAF0] px-3.5 sm:px-6 flex items-center justify-between sticky top-0 z-30 gap-2">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          {/* Hamburger Menu Button (Visible on Mobile & Tablet) */}
+          {/* Hamburger Menu Button (Visible on Desktop, Tablet, and Mobile) */}
           <button
             type="button"
             onClick={onToggleSidebar}
-            className="lg:hidden inline-flex items-center justify-center w-9 h-9 text-[#172B4D] bg-[#F7F9FC] hover:bg-[#EDF9F8] hover:text-[#087F8C] border border-[#E5EAF0] rounded-lg transition-colors cursor-pointer shrink-0"
-            title="Open Navigation Menu"
-            aria-label="Toggle navigation menu"
+            className="inline-flex items-center justify-center w-9 h-9 text-[#172B4D] bg-[#F7F9FC] hover:bg-[#EDF9F8] hover:text-[#087F8C] border border-[#E5EAF0] rounded-lg transition-colors cursor-pointer shrink-0"
+            title={sidebarOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+            aria-label={sidebarOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={sidebarOpen}
           >
             <Menu className="w-5 h-5" />
           </button>
 
-          {/* Compact Logo on Mobile/Tablet (Desktop shows logo in fixed Sidebar) */}
-          <Link to="/" className="lg:hidden flex items-center shrink-0" data-navbar-logo="true">
-            <Logo size="sm" showText={false} isNavbarLogo={true} />
+          {/* PharmaPulse Logo in Header */}
+          <Link
+            to="/"
+            className={`flex items-center shrink-0 ${sidebarOpen ? 'lg:hidden' : ''}`}
+            data-navbar-logo="true"
+          >
+            <Logo size="sm" showText={true} textClass="text-[#172B4D] hidden sm:inline" pulseColor="text-[#087F8C]" isNavbarLogo={true} />
           </Link>
 
           {/* Breadcrumb / Page Title */}
-          <div className="min-w-0">
+          <div className="min-w-0 border-l border-[#E5EAF0] pl-2.5 sm:pl-3">
             <p className="text-[14px] sm:text-[15px] font-bold text-[#172B4D] truncate">
               {pageTitle}
-            </p>
-            <p className="hidden md:block text-[11px] text-[#697586] truncate">
-              AI-Based Medicine Shortage Prediction &amp; Expiry Waste Reduction
             </p>
           </div>
 

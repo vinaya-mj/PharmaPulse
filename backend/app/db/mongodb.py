@@ -468,10 +468,18 @@ class MongoDBManager:
                     ("users", "id", {"unique": True}),
                     ("users", "email", {"unique": True}),
                     ("pharmacies", "id", {"unique": True}),
+                    ("pharmacies", "owner_id", {}),
+                    ("pharmacies", "status", {}),
+                    ("pharmacies", "drug_license_no", {}),
+                    ("medicines", "id", {"unique": True}),
+                    ("medicines", "name", {}),
                     ("email_verifications", [("email", 1), ("purpose", 1)], {}),
                     ("notifications", [("user_id", 1), ("panel", 1)], {}),
                     ("medicine_batches", [("pharmacy_id", 1), ("medicine_id", 1)], {}),
+                    ("medicine_batches", [("pharmacy_id", 1), ("expiry_date", 1)], {}),
                     ("customer_requests", [("customer_id", 1), ("pharmacy_id", 1)], {}),
+                    ("audit_logs", [("created_at", -1)], {}),
+                    ("sales", [("pharmacy_id", 1), ("sold_at", -1)], {}),
                     ("support_tickets", "ticket_id", {"unique": True, "sparse": True}),
                 ]:
                     try:

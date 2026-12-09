@@ -337,10 +337,11 @@ export const PharmacyStatusCheck = () => {
               );
             })()}
 
-            {/* Document Resubmission Form (When Additional Docs Required or Rejected) */}
-            {['additional_docs_required', 'rejected', 'pending_verification', 'under_review'].includes(
-              statusData.status
-            ) && (
+            {/* Document Resubmission Form (When Additional Docs Required, Rejected, or Legacy Doc Missing) */}
+            {(statusData.doc_missing_from_storage ||
+              ['additional_docs_required', 'rejected', 'pending_verification', 'under_review'].includes(
+                statusData.status
+              )) && (
               <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
                 <div className="flex items-center gap-2">
                   <UploadCloud className="w-5 h-5 text-emerald-600" />
@@ -422,6 +423,8 @@ export const PharmacyStatusCheck = () => {
                     <FileText className="w-3.5 h-3.5" />
                     <span className="truncate">{statusData.license_doc_name || 'Uploaded'}</span>
                   </div>
+                ) : statusData.doc_missing_from_storage ? (
+                  <span className="font-extrabold text-amber-700 mt-1 block">Re-upload Required</span>
                 ) : (
                   <span className="font-extrabold text-amber-700 mt-1 block">Not Uploaded</span>
                 )}

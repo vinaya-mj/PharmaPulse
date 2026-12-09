@@ -121,8 +121,8 @@ export const RegisterCustomer = () => {
           <form className="space-y-4" onSubmit={handleSubmit}>
             {/* Full Name */}
             <div>
-              <label className="block text-xs font-bold text-navy-900 uppercase tracking-wider mb-1.5">
-                Full Name <span className="text-rose-500">*</span>
+              <label className="block text-xs font-bold text-[#172B4D] uppercase tracking-wider mb-1.5">
+                FULL NAME <span className="text-rose-500">*</span>
               </label>
               <div className="relative rounded-xl">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
@@ -133,16 +133,25 @@ export const RegisterCustomer = () => {
                   required
                   value={form.full_name}
                   onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
-                  placeholder="Rahul Sharma"
+                  onBlur={() => setForm((prev) => ({ ...prev, full_name: prev.full_name.trim() }))}
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#087F8C] focus:bg-white transition-all"
+                  placeholder="Enter your full name"
                 />
               </div>
+              {form.full_name.trim().length > 0 &&
+                (form.full_name.trim().length < 2 ||
+                  /^[\d\s\-_.]+$/.test(form.full_name.trim()) ||
+                  !/[A-Za-z\u00C0-\u024F\u0900-\u0D7F]/.test(form.full_name.trim())) && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                    Please enter a valid personal name (letters required, cannot be numbers only).
+                  </p>
+                )}
             </div>
 
             {/* Email Address */}
             <div>
-              <label className="block text-xs font-bold text-navy-900 uppercase tracking-wider mb-1.5">
-                Email Address <span className="text-rose-500">*</span>
+              <label className="block text-xs font-bold text-[#172B4D] uppercase tracking-wider mb-1.5">
+                EMAIL ADDRESS <span className="text-rose-500">*</span>
               </label>
               <div className="relative rounded-xl">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
@@ -153,11 +162,16 @@ export const RegisterCustomer = () => {
                   required
                   disabled={Boolean(verificationToken)}
                   value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                  placeholder="rahul@example.com"
+                  onChange={(e) => setForm({ ...form, email: e.target.value.trimStart() })}
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#087F8C] focus:bg-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                  placeholder="abc@gmail.com"
                 />
               </div>
+              {form.email.trim().length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) && (
+                <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                  Please enter a valid email address (any legitimate email provider is supported).
+                </p>
+              )}
             </div>
 
             {/* Email OTP Verification Section */}
@@ -169,21 +183,33 @@ export const RegisterCustomer = () => {
 
             {/* Mobile Number */}
             <div>
-              <label className="block text-xs font-bold text-navy-900 uppercase tracking-wider mb-1.5">
-                Mobile Number
+              <label className="block text-xs font-bold text-[#172B4D] uppercase tracking-wider mb-1.5">
+                MOBILE NUMBER <span className="text-rose-500">*</span>
               </label>
-              <div className="relative rounded-xl">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
-                  <Phone className="w-4 h-4" />
+              <div className="flex rounded-xl overflow-hidden border border-slate-200 bg-slate-50 focus-within:ring-2 focus-within:ring-[#087F8C] focus-within:bg-white transition-all">
+                <div className="inline-flex items-center gap-1.5 px-3 bg-slate-100 border-r border-slate-200 text-xs font-bold text-[#172B4D] select-none shrink-0">
+                  <Phone className="w-3.5 h-3.5 text-[#087F8C]" />
+                  <span>+91</span>
                 </div>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  required
+                  maxLength={10}
                   value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
-                  placeholder="9876543210"
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+                    setForm({ ...form, phone: digits });
+                  }}
+                  className="w-full px-3.5 py-2.5 bg-transparent text-sm font-medium focus:outline-none"
+                  placeholder="eg : 9876543210"
                 />
               </div>
+              {form.phone.length > 0 && !/^[6-9]\d{9}$/.test(form.phone) && (
+                <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                  Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.
+                </p>
+              )}
             </div>
 
             {/* Password with Eye Show/Hide Toggle & Live Strength Meter */}
@@ -222,8 +248,16 @@ export const RegisterCustomer = () => {
 
             <button
               type="submit"
-              disabled={loading || !verificationToken || !isStrong || !passwordsMatch}
-              className="w-full mt-2 py-3 px-4 border border-transparent rounded-xl shadow-md text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 flex justify-center items-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={
+                loading ||
+                !verificationToken ||
+                !isStrong ||
+                !passwordsMatch ||
+                !/^[6-9]\d{9}$/.test(form.phone) ||
+                form.full_name.trim().length < 2 ||
+                /^[\d\s\-_.]+$/.test(form.full_name.trim())
+              }
+              className="w-full mt-2 py-3 px-4 border border-transparent rounded-xl shadow-md text-sm font-bold text-white bg-[#087F8C] hover:bg-[#066B76] focus:outline-none focus:ring-2 focus:ring-[#087F8C] flex justify-center items-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

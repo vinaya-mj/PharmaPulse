@@ -3,7 +3,6 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ShieldAlert, X } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { Navbar } from './Navbar';
-import { RegulatoryDisclaimer } from './RegulatoryDisclaimer';
 import { PanelChatbot } from './PanelChatbot';
 import { ErrorBoundary } from './ErrorBoundary';
 
@@ -20,19 +19,54 @@ export const Layout = () => {
     }
   }, [location.state, location.pathname, location.search, navigate]);
 
-  // Close mobile sidebar on route navigation
+  // Close drawer on route navigation (for mobile/tablet overlay behavior)
   useEffect(() => {
-    setSidebarOpen(false);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setSidebarOpen(false);
+    }
   }, [location.pathname]);
+
+  // Lock background scrolling on mobile/tablet when drawer is open & allow Escape to close
+  useEffect(() => {
+    const syncBodyScroll = () => {
+      if (sidebarOpen && window.innerWidth < 1024) {
+        document.body.style.overflow = 'hidden';
+      } else {
+        document.body.style.overflow = '';
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && sidebarOpen) {
+        setSidebarOpen(false);
+      }
+    };
+
+    syncBodyScroll();
+    window.addEventListener('resize', syncBodyScroll);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('resize', syncBodyScroll);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [sidebarOpen]);
 
   return (
     <div className="min-h-screen bg-[#F7F9FC] text-[#202938] font-sans flex overflow-x-hidden">
-      {/* Persistent Desktop Sidebar (256px) + Mobile/Tablet Slide-Out Drawer */}
+      {/* Collapsible Sidebar (Desktop push-sidebar + Mobile/Tablet slide-out drawer) */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Main Content Shell */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
-        <Navbar onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
+      <div
+        className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-200 ease-out ${
+          sidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+        }`}
+      >
+        <Navbar
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+        />
         <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-5 min-w-0">
           {accessBanner && (
             <div className="p-3.5 bg-[#FEE2E2] border border-[#FECACA] text-[#B91C1C] rounded-xl text-xs font-semibold flex items-center justify-between gap-3">
@@ -50,7 +84,6 @@ export const Layout = () => {
               </button>
             </div>
           )}
-          <RegulatoryDisclaimer compact={true} />
           <ErrorBoundary>
             <Outlet />
           </ErrorBoundary>

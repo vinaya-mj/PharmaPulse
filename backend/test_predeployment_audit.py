@@ -757,3 +757,232 @@ def test_support_enquiry_ticket_system_end_to_end(client: TestClient):
                         shutil.rmtree(t_dir, ignore_errors=True)
             finally:
                 mc.close()
+
+
+def test_registration_validation_customer_and_pharmacy(client: TestClient):
+    # 1. Numbers-only full_name rejected
+    r_name = client.post(
+        "/api/auth/register/customer",
+        json={
+            "full_name": "123456",
+            "email": "valid.user@outlook.com",
+            "phone": "9876543210",
+            "password": "StrongPassword@123",
+            "verification_token": "dummy-token-12345",
+        },
+    )
+    assert r_name.status_code == 422
+
+    # 2. Invalid email rejected
+    r_email = client.post(
+        "/api/auth/register/customer",
+        json={
+            "full_name": "Ananya Rao",
+            "email": "invalid-email",
+            "phone": "9876543210",
+            "password": "StrongPassword@123",
+            "verification_token": "dummy-token-12345",
+        },
+    )
+    assert r_email.status_code == 422
+
+    # 3. Invalid phone number rejected
+    r_phone = client.post(
+        "/api/auth/register/customer",
+        json={
+            "full_name": "Ananya Rao",
+            "email": "ananya@yahoo.com",
+            "phone": "+911234567890",
+            "password": "StrongPassword@123",
+            "verification_token": "dummy-token-12345",
+        },
+    )
+    assert r_phone.status_code == 422
+
+    # 4. Weak password rejected
+    r_pw = client.post(
+        "/api/auth/register/customer",
+        json={
+            "full_name": "Ananya Rao",
+            "email": "ananya@yahoo.com",
+            "phone": "9876543210",
+            "password": "weak",
+            "verification_token": "dummy-token-12345",
+        },
+    )
+    assert r_pw.status_code == 422
+
+    # 5. Valid schema with non-Gmail domain passes schema and hits duplicate / OTP check
+    r_dup = client.post(
+        "/api/auth/register/customer",
+        json={
+            "full_name": "Rahul Sharma",
+            "email": "rahul@gmail.com",
+            "phone": "+919876543210",
+            "password": "StrongPassword@123",
+            "verification_token": "dummy-token-12345",
+        },
+    )
+    assert r_dup.status_code == 409
+
+    r_otp = client.post(
+        "/api/auth/register/customer",
+        json={
+            "full_name": "Ananya Rao",
+            "email": "ananya.unique.test@proton.me",
+            "phone": "9876543210",
+            "password": "StrongPassword@123",
+            "verification_token": "unverified-token-12345",
+        },
+    )
+    assert r_otp.status_code == 403
+
+    # 6. Pharmacy registration rejects numbers-only owner name & missing license document
+    r_ph_name = client.post(
+        "/api/auth/register/pharmacy",
+        data={
+            "full_name": "98765",
+            "email": "newstore@meds.in",
+            "phone": "9876543210",
+            "password": "StrongPassword@123",
+            "verification_token": "dummy-token-12345",
+            "pharmacy_name": "MedPlus Care",
+            "drug_license_no": "KA-BLR-99999",
+            "address": "100ft Road, Indiranagar",
+            "city": "Bengaluru",
+            "contact_phone": "9876543210",
+        },
+    )
+    assert r_ph_name.status_code == 422
+
+    # 7. No public admin registration endpoint exists
+    r_admin = client.post(
+        "/api/auth/register/admin",
+        json={"full_name": "Fake Admin", "email": "fake@admin.com", "password": "StrongPassword@123"},
+    )
+    assert r_admin.status_code in (404, 405)
+
+
+def test_persistent_license_document_storage_preview_download_and_rbac(client: TestClient):
+    """End-to-end test for GridFS persistent pharmacy licence storage, preview, download, and RBAC."""
+    import hashlib
+    import uuid
+    import pymongo
+    import certifi
+    from bson import ObjectId
+    from gridfs import GridFSBucket
+    from app.core.config import settings
+
+    admin_tok = _login(client, "admin@example.com", "ChangeMe123")
+    cust_tok = _login(client, "rahul@gmail.com", "Customer123")
+    pharma_tok = _login(client, "apollo@pharma.com", "Pharma123")
+
+    test_email = f"gridfs.test.{uuid.uuid4().hex[:8]}@meds.in"
+    test_dl = f"KA-TEST-{uuid.uuid4().hex[:8].upper()}"
+    test_token = f"verify-tok-{uuid.uuid4().hex}"
+    sample_pdf = b"%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n"
+    expected_sha = hashlib.sha256(sample_pdf).hexdigest()
+
+    created_pharmacy_id = None
+    created_user_id = None
+    gridfs_id = None
+
+    mc = pymongo.MongoClient(settings.MONGODB_URI, tlsCAFile=certifi.where()) if settings.MONGODB_URI else None
+    try:
+        if mc:
+            mdb = mc[settings.MONGODB_DB_NAME]
+            mdb["email_verifications"].insert_one({
+                "id": 999900 + int(uuid.uuid4().int % 90000),
+                "email": test_email,
+                "purpose": "registration",
+                "verification_token": test_token,
+                "is_verified": True,
+                "expires_at": "2099-01-01T00:00:00+00:00",
+            })
+
+            res = client.post(
+                "/api/auth/register/pharmacy",
+                data={
+                    "full_name": "Dr. GridFS Tester",
+                    "email": test_email,
+                    "phone": "9876543210",
+                    "password": "StrongPassword@123",
+                    "verification_token": test_token,
+                    "pharmacy_name": "GridFS Test Pharmacy",
+                    "drug_license_no": test_dl,
+                    "address": "100ft Road, Indiranagar",
+                    "city": "Bengaluru",
+                    "contact_phone": "9876543210",
+                },
+                files={"license_document": ("test_licence.pdf", io.BytesIO(sample_pdf), "application/pdf")},
+            )
+            assert res.status_code == 201, res.text
+            created_pharmacy_id = res.json()["pharmacy_id"]
+
+            p_row = mdb["pharmacies"].find_one({"id": created_pharmacy_id})
+            assert p_row is not None
+            created_user_id = p_row.get("owner_id")
+            gridfs_id = p_row.get("license_doc_gridfs_id")
+            assert gridfs_id is not None
+            assert p_row.get("license_doc_storage") == "gridfs"
+            assert p_row.get("license_doc_sha256") == expected_sha
+
+            # RBAC: unauthenticated, customer, and another pharmacy cannot access admin or auth doc endpoints
+            assert client.get(f"/api/admin/pharmacies/{created_pharmacy_id}/license-document").status_code == 401
+            assert client.get(
+                f"/api/admin/pharmacies/{created_pharmacy_id}/license-document",
+                headers={"Authorization": f"Bearer {cust_tok}"},
+            ).status_code == 403
+            assert client.get(
+                f"/api/admin/pharmacies/{created_pharmacy_id}/license-document",
+                headers={"Authorization": f"Bearer {pharma_tok}"},
+            ).status_code == 403
+            assert client.get(f"/api/auth/pharmacies/{created_pharmacy_id}/document").status_code == 401
+            assert client.get(
+                f"/api/auth/pharmacies/{created_pharmacy_id}/document",
+                headers={"Authorization": f"Bearer {cust_tok}"},
+            ).status_code == 403
+
+            # Admin detail & list show persistent doc
+            detail = client.get(
+                f"/api/admin/pharmacies/{created_pharmacy_id}",
+                headers={"Authorization": f"Bearer {admin_tok}"},
+            )
+            assert detail.status_code == 200
+            assert detail.json()["has_license_doc"] is True
+            assert detail.json()["doc_missing_from_storage"] is False
+
+            # Admin preview (inline)
+            preview = client.get(
+                f"/api/admin/pharmacies/{created_pharmacy_id}/license-document",
+                headers={"Authorization": f"Bearer {admin_tok}"},
+            )
+            assert preview.status_code == 200
+            assert preview.headers["content-type"].startswith("application/pdf")
+            assert "inline" in preview.headers.get("content-disposition", "")
+            assert preview.content == sample_pdf
+
+            # Admin download (attachment)
+            download = client.get(
+                f"/api/admin/pharmacies/{created_pharmacy_id}/license-document?download=true",
+                headers={"Authorization": f"Bearer {admin_tok}"},
+            )
+            assert download.status_code == 200
+            assert "attachment" in download.headers.get("content-disposition", "")
+            assert "test_licence.pdf" in download.headers.get("content-disposition", "")
+            assert hashlib.sha256(download.content).hexdigest() == expected_sha
+    finally:
+        if mc:
+            mdb = mc[settings.MONGODB_DB_NAME]
+            if created_pharmacy_id is not None:
+                mdb["pharmacies"].delete_many({"id": created_pharmacy_id})
+                mdb["audit_logs"].delete_many({"entity_id": created_pharmacy_id, "entity": "pharmacy"})
+            if created_user_id is not None:
+                mdb["users"].delete_many({"id": created_user_id})
+            mdb["email_verifications"].delete_many({"email": test_email})
+            if gridfs_id:
+                try:
+                    GridFSBucket(mdb, bucket_name="license_documents").delete(ObjectId(gridfs_id))
+                except Exception:
+                    pass
+            mc.close()

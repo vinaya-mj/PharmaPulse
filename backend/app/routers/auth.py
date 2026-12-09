@@ -6,14 +6,22 @@ import shutil
 import uuid
 from datetime import date, datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from urllib.parse import quote
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from app.core.config import settings
-from app.core.deps import get_current_user, normalize_history, resolve_doc_path, UserProxy
+from app.core.deps import ADMIN_ROLES, get_current_user, normalize_history, resolve_doc_path, UserProxy
 from app.core.security import create_access_token, hash_password, verify_password
 from app.db.mongodb import get_mongo_db, MongoDBManager
+from app.services.document_storage import (
+    get_media_type,
+    has_persistent_or_local_doc,
+    read_license_document,
+    sanitize_filename,
+    save_license_document,
+)
 from app.schemas.auth import (
     ChangePasswordRequest,
     CustomerRegister,
@@ -77,8 +85,7 @@ def _hash_otp(email: str, otp: str) -> str:
 def _format_pharmacy_out(p: dict | None) -> dict | None:
     if not p:
         return None
-    resolved = resolve_doc_path(p.get("license_doc_path"))
-    has_doc = bool(resolved and os.path.exists(resolved))
+    has_doc = has_persistent_or_local_doc(p)
     return {
         "id": p.get("id"),
         "name": p.get("name"),
@@ -478,6 +485,37 @@ async def register_pharmacy(
         return str(val) if val is not None else fallback
 
     clean_email = email.lower().strip()
+    clean_full_name = _to_str(full_name, "").strip()
+    if len(clean_full_name) < 2 or re.fullmatch(r"[\d\s\-_.]+", clean_full_name) or not re.search(r"[A-Za-z\u00C0-\u024F\u0900-\u0D7F]", clean_full_name):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "Pharmacy owner full name must contain letters and cannot be numbers only.",
+        )
+
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", clean_email):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "Please enter a valid email address.",
+        )
+
+    clean_phone = re.sub(r"[\s\-\(\)]", "", _to_str(phone, "").strip())
+    clean_contact_phone = re.sub(r"[\s\-\(\)]", "", _to_str(contact_phone, "").strip())
+    if not re.fullmatch(r"^\+?\d{10,15}$", clean_phone):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "Please enter a valid 10-digit mobile number.",
+        )
+    if clean_phone.startswith("+91") and not re.fullmatch(r"\+91[6-9]\d{9}", clean_phone):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "Please enter a valid 10-digit Indian mobile number after +91.",
+        )
+    if re.fullmatch(r"\d{10}", clean_phone) and not re.fullmatch(r"[6-9]\d{9}", clean_phone):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "Please enter a valid 10-digit Indian mobile number.",
+        )
+
     lat_val = float(latitude.default if hasattr(latitude, "default") else latitude)
     lng_val = float(longitude.default if hasattr(longitude, "default") else longitude)
     state_val = _to_str(state, "Karnataka").strip()
@@ -499,42 +537,60 @@ async def register_pharmacy(
     _validate_strong_password(password)
     await _verify_email_token_or_fail(db, clean_email, verification_token)
 
-    # Process statutory document upload
-    doc_path = None
-    doc_original_name = None
-    if hasattr(license_document, "filename") and license_document.filename:
-        filename = license_document.filename
-        ext = os.path.splitext(filename)[1].lower()
-        if ext not in ALLOWED_DOC_EXTENSIONS:
+    # Process mandatory statutory document upload into durable MongoDB GridFS
+    if not license_document or not getattr(license_document, "filename", None):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Government-issued drug licence document upload is mandatory.",
+        )
+
+    filename = sanitize_filename(license_document.filename)
+    ext = os.path.splitext(filename)[1].lower()
+    if ext not in ALLOWED_DOC_EXTENSIONS:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            f"Invalid file type '{ext}'. Only PDF, JPG, and PNG documents are allowed.",
+        )
+
+    try:
+        content = await license_document.read()
+        if len(content) == 0:
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST,
-                f"Invalid file type '{ext}'. Only PDF, JPG, and PNG documents are allowed.",
+                "Uploaded drug licence document is empty.",
             )
-
-        base_dir = settings.licenses_upload_dir
-        unique_name = f"dl_{uuid.uuid4().hex[:12]}_{normalized_dl.replace('/', '_')}{ext}"
-        saved_path = base_dir / unique_name
-
-        try:
-            with open(saved_path, "wb") as buffer:
-                shutil.copyfileobj(license_document.file, buffer)
-            doc_path = str(saved_path.resolve())
-            doc_original_name = filename
-        except Exception as e:
+        if len(content) > MAX_DOC_SIZE_BYTES:
             raise HTTPException(
-                status.HTTP_500_INTERNAL_SERVER_ERROR,
-                f"Failed to save license document: {str(e)}",
+                status.HTTP_400_BAD_REQUEST,
+                "Drug licence document exceeds the 10 MB size limit.",
             )
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            f"Failed to read license document: {str(e)}",
+        )
 
     user_id = await MongoDBManager.get_next_id("users")
     pharmacy_id = await MongoDBManager.get_next_id("pharmacies")
+    storage_meta = await save_license_document(
+        db=db,
+        file_bytes=content,
+        filename=filename,
+        content_type=getattr(license_document, "content_type", None) or get_media_type(filename),
+        pharmacy_id=pharmacy_id,
+        drug_license_no=normalized_dl,
+    )
+    doc_path = f"gridfs://{storage_meta['license_doc_file_id']}"
+    doc_original_name = storage_meta["license_doc_name"]
     now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")
 
     user_doc = {
         "id": user_id,
-        "full_name": full_name.strip(),
+        "full_name": clean_full_name,
         "email": clean_email,
-        "phone": phone.strip(),
+        "phone": clean_phone,
         "password_hash": hash_password(password),
         "role": "pharmacy_owner",
         "is_active": True,
@@ -558,9 +614,10 @@ async def register_pharmacy(
         "license_valid_until": valid_until_str or None,
         "license_doc_path": doc_path,
         "license_doc_name": doc_original_name,
+        **storage_meta,
         "latitude": lat_val,
         "longitude": lng_val,
-        "contact_phone": contact_phone.strip(),
+        "contact_phone": clean_contact_phone or clean_phone,
         "status": "pending_verification",
         "verification_history": [
             {
@@ -619,8 +676,8 @@ async def check_pharmacy_status(query: str = Query(..., min_length=3), db = Depe
             "No pharmacy application found with this email, drug license number, or phone number.",
         )
 
-    resolved_path = resolve_doc_path(pharmacy.get("license_doc_path"))
-    has_doc = bool(resolved_path and os.path.exists(resolved_path))
+    has_doc = has_persistent_or_local_doc(pharmacy)
+    doc_missing = bool((pharmacy.get("license_doc_name") or pharmacy.get("license_doc_path")) and not has_doc)
 
     return {
         "pharmacy_id": pharmacy.get("id"),
@@ -631,6 +688,7 @@ async def check_pharmacy_status(query: str = Query(..., min_length=3), db = Depe
         "rejection_reason": pharmacy.get("rejection_reason"),
         "admin_notes": pharmacy.get("admin_notes"),
         "has_document": has_doc,
+        "doc_missing_from_storage": doc_missing,
         "license_doc_name": pharmacy.get("license_doc_name"),
         "document_url": f"/api/auth/pharmacies/{pharmacy.get('id')}/document" if has_doc else None,
         "license_valid_until": pharmacy.get("license_valid_until"),
@@ -645,32 +703,36 @@ async def get_pharmacy_document(
     pharmacy_id: int,
     download: bool = Query(False),
     db = Depends(get_mongo_db),
+    current_user: UserProxy = Depends(get_current_user),
 ):
     pharmacy = await db["pharmacies"].find_one({"id": pharmacy_id})
     if not pharmacy:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Pharmacy record not found")
 
-    resolved_path = resolve_doc_path(pharmacy.get("license_doc_path"))
-    if not resolved_path or not os.path.exists(resolved_path):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "License document not found or was not uploaded")
+    is_admin = (current_user.role in ADMIN_ROLES) or (str(current_user.role).lower() in ("admin", "state_admin"))
+    is_owner = pharmacy.get("owner_id") == current_user.id or pharmacy.get("user_id") == current_user.id
+    if not (is_admin or is_owner):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "You do not have permission to access this licence document")
 
-    filename = pharmacy.get("license_doc_name") or os.path.basename(resolved_path)
-    ext = os.path.splitext(resolved_path)[1].lower()
+    doc_result = await read_license_document(db, pharmacy)
+    if not doc_result:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND,
+            "License document not found in persistent storage. Please upload the document again.",
+        )
 
-    media_types = {
-        ".pdf": "application/pdf",
-        ".png": "image/png",
-        ".jpg": "image/jpeg",
-        ".jpeg": "image/jpeg",
-    }
-    media_type = media_types.get(ext, "application/octet-stream")
+    file_bytes, filename, media_type = doc_result
     disposition = "attachment" if download else "inline"
+    encoded_name = quote(filename)
 
-    return FileResponse(
-        path=resolved_path,
-        filename=filename,
+    return Response(
+        content=file_bytes,
         media_type=media_type,
-        headers={"Content-Disposition": f'{disposition}; filename="{filename}"'},
+        headers={
+            "Content-Disposition": f"{disposition}; filename=\"{filename}\"; filename*=UTF-8''{encoded_name}",
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
     )
 
 
@@ -688,7 +750,7 @@ async def resubmit_pharmacy_document(
     if not hasattr(license_document, "filename") or not license_document.filename:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "A valid document file must be uploaded.")
 
-    filename = license_document.filename
+    filename = sanitize_filename(license_document.filename)
     ext = os.path.splitext(filename)[1].lower()
     if ext not in ALLOWED_DOC_EXTENSIONS:
         raise HTTPException(
@@ -696,22 +758,32 @@ async def resubmit_pharmacy_document(
             f"Invalid file type '{ext}'. Only PDF, JPG, and PNG documents are allowed.",
         )
 
-    base_dir = settings.licenses_upload_dir
-    unique_name = f"dl_resubmit_{uuid.uuid4().hex[:12]}_{pharmacy['drug_license_no'].replace('/', '_')}{ext}"
-    saved_path = base_dir / unique_name
-
     try:
-        with open(saved_path, "wb") as buffer:
-            shutil.copyfileobj(license_document.file, buffer)
+        content = await license_document.read()
+        if len(content) == 0:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Uploaded licence document is empty.")
+        if len(content) > MAX_DOC_SIZE_BYTES:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Drug licence document exceeds the 10 MB size limit.")
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status.HTTP_500_INTERNAL_SERVER_ERROR,
-            f"Failed to save license document: {str(e)}",
+            f"Failed to read license document: {str(e)}",
         )
+
+    storage_meta = await save_license_document(
+        db=db,
+        file_bytes=content,
+        filename=filename,
+        content_type=getattr(license_document, "content_type", None) or get_media_type(filename),
+        pharmacy_id=pharmacy_id,
+        drug_license_no=pharmacy.get("drug_license_no"),
+    )
 
     now = datetime.now(timezone.utc)
     old_status = pharmacy.get("status")
-    new_doc_path = str(saved_path.resolve())
+    new_doc_path = f"gridfs://{storage_meta['license_doc_file_id']}"
 
     history = normalize_history(pharmacy.get("verification_history"))
     history.append({
@@ -727,7 +799,7 @@ async def resubmit_pharmacy_document(
         {"id": pharmacy_id},
         {"$set": {
             "license_doc_path": new_doc_path,
-            "license_doc_name": filename,
+            **storage_meta,
             "status": "under_review",
             "verification_history": history,
         }}
