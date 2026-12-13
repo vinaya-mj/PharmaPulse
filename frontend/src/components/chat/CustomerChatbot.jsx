@@ -11,9 +11,11 @@ import {
   Minimize2,
   Users
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import api from '../../api/client';
 
 export const CustomerChatbot = () => {
+  const { i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [conversationId, setConversationId] = useState(null);
   const [messages, setMessages] = useState([
@@ -66,6 +68,7 @@ export const CustomerChatbot = () => {
         panel: 'customer',
         message: text,
         conversation_id: conversationId,
+        lang: (i18n.language || 'en').slice(0, 2),
       });
 
       if (res.data?.conversation_id) {

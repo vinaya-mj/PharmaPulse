@@ -51,18 +51,22 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password, portal = null) => {
     const payload = portal ? { email, password, portal } : { email, password };
     const res = await api.post('/auth/login', payload);
-    const { access_token } = res.data;
+    const { access_token, user: returnedUser } = res.data;
     sessionStorage.setItem('token', access_token);
 
     try {
-      // Fetch authoritative user details from backend
-      const userRes = await api.get('/auth/me', {
-        headers: { Authorization: `Bearer ${access_token}` }
-      });
+      // Use authoritative user object returned by /auth/login directly (eliminates 2nd /auth/me round-trip)
+      const resolvedUser =
+        returnedUser ||
+        (
+          await api.get('/auth/me', {
+            headers: { Authorization: `Bearer ${access_token}` },
+          })
+        ).data;
       setToken(access_token);
-      setUser(userRes.data);
-      sessionStorage.setItem('user', JSON.stringify(userRes.data));
-      return userRes.data;
+      setUser(resolvedUser);
+      sessionStorage.setItem('user', JSON.stringify(resolvedUser));
+      return resolvedUser;
     } catch (err) {
       sessionStorage.removeItem('token');
       sessionStorage.removeItem('user');

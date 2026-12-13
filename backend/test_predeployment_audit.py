@@ -41,7 +41,14 @@ def test_auth_login_and_rbac(client: TestClient):
     # Unauthenticated /me rejected
     assert client.get("/api/auth/me").status_code == 401
 
-    admin_tok = _login(client, "admin@example.com", "ChangeMe123")
+    t0 = time.perf_counter()
+    login_res = client.post("/api/auth/login", json={"email": "admin@example.com", "password": "ChangeMe123"})
+    login_ms = (time.perf_counter() - t0) * 1000
+    assert login_res.status_code == 200
+    login_body = login_res.json()
+    assert "user" in login_body and login_body["user"]["email"] == "admin@example.com"
+    assert login_ms < 2500, f"Login took too long: {login_ms:.1f} ms"
+    admin_tok = login_body["access_token"]
     pharma_tok = _login(client, "apollo@pharma.com", "Pharma123")
     cust_tok = _login(client, "rahul@gmail.com", "Customer123")
 

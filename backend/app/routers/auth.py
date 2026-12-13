@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import os
 import re
@@ -899,15 +900,16 @@ async def login(data: LoginRequest, db = Depends(get_mongo_db)):
     raw_ident = (getattr(data, "username", None) or data.email or "").strip()
     clean_ident = raw_ident.lower()
 
-    # 1. Search in active database (MongoDB or SQLite fallback) by email, username, email prefix, or phone
-    user = await db["users"].find_one({
-        "$or": [
-            {"email": clean_ident},
-            {"full_name": {"$regex": f"^{re.escape(raw_ident)}$", "$options": "i"}},
-            {"email": {"$regex": f"^{re.escape(clean_ident)}@", "$options": "i"}},
-            {"phone": raw_ident},
-        ]
-    })
+    # 1. Fast indexed lookup by exact email first (avoids full collection scan regex on 99% of logins)
+    user = await db["users"].find_one({"email": clean_ident})
+    if not user:
+        user = await db["users"].find_one({
+            "$or": [
+                {"full_name": {"$regex": f"^{re.escape(raw_ident)}$", "$options": "i"}},
+                {"email": {"$regex": f"^{re.escape(clean_ident)}@", "$options": "i"}},
+                {"phone": raw_ident},
+            ]
+        })
 
     # 2. If not found and MongoDB is connected, also check SQLite medicine.db
     if not user:
@@ -1062,12 +1064,23 @@ async def login(data: LoginRequest, db = Depends(get_mongo_db)):
                 },
             )
 
-    await log_action(db, user["id"], "login", "user", user["id"])
+    asyncio.create_task(log_action(db, user["id"], "login", "user", user["id"]))
+    safe_user = {
+        "id": user["id"],
+        "full_name": user.get("full_name"),
+        "email": user.get("email"),
+        "phone": user.get("phone"),
+        "role": user.get("role"),
+        "is_active": user.get("is_active", True),
+        "created_at": user.get("created_at"),
+        "pharmacy": _format_pharmacy_out(user_pharmacy),
+    }
     return TokenResponse(
         access_token=create_access_token(user["id"], user["role"]),
         role=user["role"],
         pharmacy_status=user_pharmacy.get("status") if user_pharmacy else None,
         pharmacy_id=user_pharmacy.get("id") if user_pharmacy else None,
+        user=safe_user,
     )
 
 

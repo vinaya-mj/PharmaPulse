@@ -97,7 +97,58 @@ export const Navbar = ({ sidebarOpen = false, onToggleSidebar }) => {
     return 'customer';
   };
 
-  const pageTitle = ROUTE_TITLES[location.pathname] || 'PharmaPulse';
+  const ROUTE_TITLE_KEYS = {
+    '/customer/dashboard': 'menu.dashboard',
+    '/customer/prescription-analyzer': 'menu.prescriptionAnalyzer',
+    '/search': 'menu.searchMedicines',
+    '/customer/search': 'menu.searchMedicines',
+    '/customer/nearby': 'menu.nearbyPharmacies',
+    '/customer/medicine-details': 'menu.medicineDetails',
+    '/customer/price-comparison': 'menu.priceComparison',
+    '/my-requests': 'menu.pickupHolds',
+    '/customer/requests': 'menu.pickupHolds',
+    '/customer/history': 'menu.requestHistory',
+    '/customer/notifications': 'menu.notifications',
+    '/customer/profile': 'menu.profile',
+    '/customer/settings': 'menu.settings',
+    '/customer/support': 'menu.helpAndSupport',
+    '/customer/panel-guide': 'menu.panelGuide',
+    '/pharmacy/dashboard': 'menu.dashboard',
+    '/pharmacy/inventory': 'menu.medicineInventory',
+    '/pharmacy/add-medicine': 'menu.addNewMedicine',
+    '/pharmacy/batches': 'menu.batchManagement',
+    '/pharmacy/sales': 'menu.salesManagement',
+    '/pharmacy/requests': 'menu.patientRequests',
+    '/pharmacy/purchase-orders': 'menu.purchaseOrders',
+    '/pharmacy/stock-reconciliation': 'menu.stockReconciliation',
+    '/pharmacy/dead-stock': 'menu.deadStock',
+    '/pharmacy/predictions': 'menu.aiDemandAndShortages',
+    '/pharmacy/expiry-risk': 'menu.expiryWasteReduction',
+    '/pharmacy/coordination': 'menu.stockCoordination',
+    '/pharmacy/expiry-report': 'menu.expiryAndLossReports',
+    '/pharmacy/profile': 'menu.pharmacyProfile',
+    '/pharmacy/settings': 'menu.settings',
+    '/pharmacy/support': 'menu.helpAndSupport',
+    '/pharmacy/panel-guide': 'menu.panelGuide',
+    '/admin/dashboard': 'menu.dashboard',
+    '/admin/verification': 'menu.pharmacyVerification',
+    '/admin/licence-verification': 'menu.licenceVerification',
+    '/admin/pharmacies': 'menu.pharmacyManagement',
+    '/admin/users': 'menu.userManagement',
+    '/admin/medicines': 'menu.medicineMonitoring',
+    '/admin/recalls': 'menu.medicineRecalls',
+    '/admin/heatmap': 'menu.shortageHeatmap',
+    '/admin/regional-supply': 'menu.regionalSupply',
+    '/admin/performance': 'menu.pharmacyPerformance',
+    '/admin/audit-logs': 'menu.auditLogs',
+    '/admin/reports': 'menu.reportsAndAnalytics',
+    '/admin/support': 'menu.enquiryManagement',
+    '/admin/settings': 'menu.settings',
+    '/admin/panel-guide': 'menu.panelGuide',
+  };
+  const fallbackTitle = ROUTE_TITLES[location.pathname] || 'PharmaPulse';
+  const titleKey = ROUTE_TITLE_KEYS[location.pathname];
+  const pageTitle = titleKey ? t(titleKey, fallbackTitle) : fallbackTitle;
   const profilePath =
     role === 'pharmacy_owner'
       ? '/pharmacy/profile'

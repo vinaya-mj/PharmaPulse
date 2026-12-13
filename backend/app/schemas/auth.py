@@ -132,6 +132,7 @@ class TokenResponse(BaseModel):
     role: str
     pharmacy_status: str | None = None
     pharmacy_id: int | None = None
+    user: dict | None = None
 
 
 class PharmacyOut(BaseModel):

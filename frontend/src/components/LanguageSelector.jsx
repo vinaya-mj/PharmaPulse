@@ -4,7 +4,7 @@ import { Globe, Check, ChevronDown } from 'lucide-react';
 import { supportedLanguages } from '../i18n/i18n';
 
 export const LanguageSelector = ({ compact = false, variant = 'light' }) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -47,7 +47,9 @@ export const LanguageSelector = ({ compact = false, variant = 'light' }) => {
       {isOpen && (
         <div className="absolute right-0 mt-2 w-48 rounded-2xl bg-white shadow-xl border border-slate-100 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
           <div className="px-3 py-1.5 border-b border-slate-100">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Select Language</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              {t('selectLanguage', 'Select Language')}
+            </p>
           </div>
           <div className="max-h-64 overflow-y-auto py-1">
             {supportedLanguages.map((lang) => {

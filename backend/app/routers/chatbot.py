@@ -1365,11 +1365,20 @@ async def send_chat_message(
     elif panel == "prediction":
         domain_reply, suggested_followups = _handle_prediction_query(msg_clean, user, db, history)
 
+    lang_code = (payload.lang or "en").strip().lower()[:2]
+    lang_names = {
+        "en": "English", "kn": "Kannada", "hi": "Hindi", "te": "Telugu",
+        "ta": "Tamil", "ml": "Malayalam", "mr": "Marathi", "bn": "Bengali",
+        "gu": "Gujarati", "pa": "Punjabi", "ur": "Urdu",
+    }
+    lang_name = lang_names.get(lang_code, "English")
+
     # 4. Attempt external AI model if key is present
     system_instructions = (
         f"You are {cfg['assistant_name']}, the dedicated AI assistant for the {panel.upper()} panel of PharmaPulse. "
         "PharmaPulse is an AI-based medicine shortage prediction and expiry waste reduction platform. "
         f"Scope rule: You only answer questions relevant to the {panel.upper()} panel. "
+        f"Language rule: Respond in {lang_name} ({lang_code}) while keeping medicine/brand names accurate. "
         "Medical Safety Rules: Never diagnose diseases, never prescribe prescription medicines, never recommend antibiotics without a valid prescription, "
         "never fabricate medicine names, dosages, prices, or stock availability. Always check allergies/contraindications and warn for children, pregnancy, breastfeeding, and elderly patients. "
         "For emergency red-flag symptoms, immediately advise emergency care. Ground inventory answers strictly in the live database context provided."
