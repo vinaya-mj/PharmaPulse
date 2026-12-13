@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { Layout } from './components/Layout';
 import { Logo } from './components/Logo';
@@ -167,6 +168,7 @@ export const App = () => {
     <>
       <BrowserRouter>
         {showAssembly && <LogoAssemblyHero onComplete={() => setShowAssembly(false)} />}
+        <ThemeProvider>
         <AuthProvider>
         <NotificationProvider>
           <Suspense fallback={<PageLoader />}>
@@ -680,6 +682,7 @@ export const App = () => {
           </Suspense>
         </NotificationProvider>
       </AuthProvider>
+        </ThemeProvider>
     </BrowserRouter>
     </>
   );

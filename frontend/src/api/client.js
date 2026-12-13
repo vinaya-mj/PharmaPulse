@@ -1,26 +1,38 @@
 import axios from 'axios';
 
 const rawApiBase = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+const isVercelHosted =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app');
 const resolvedBaseURL = rawApiBase
   ? (rawApiBase.endsWith('/api') ? rawApiBase : `${rawApiBase}/api`)
+  : isVercelHosted
+  ? 'https://pharmapulse-backend-jbqb.onrender.com/api'
   : '/api';
 
 const api = axios.create({
   baseURL: resolvedBaseURL,
-  timeout: 15000,
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
+// Clear any legacy localStorage auth so browser reopen always requires fresh sign-in
+try {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+} catch {
+  // Ignore storage restrictions
+}
+
 // Request interceptor to attach JWT token and extend timeout for file uploads
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    if (config.data instanceof FormData && (!config.timeout || config.timeout === 15000)) {
+    if (config.data instanceof FormData && (!config.timeout || config.timeout === 60000)) {
       config.timeout = 180000; // 3 minutes for large PDF/image OCR & document uploads
     }
     return config;
@@ -28,12 +40,25 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor to handle unauthorized errors and log diagnostics
+// Response interceptor to handle transient cold-start retries and unauthorized errors
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const config = error.config;
     const status = error.response ? error.response.status : null;
-    const url = error.config ? error.config.url : 'unknown';
+    const url = config ? config.url : 'unknown';
+
+    // Retry once on cold-start network/timeout errors when no HTTP response was received
+    if (
+      !status &&
+      config &&
+      !config._retriedOnce &&
+      (config.method === 'get' || String(url).includes('/auth/'))
+    ) {
+      config._retriedOnce = true;
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      return api(config);
+    }
 
     // Diagnostic logging without leaking sensitive payloads
     if (status) {
@@ -57,6 +82,8 @@ api.interceptors.response.use(
 
       if (!isPublicRoute) {
         console.warn('[PharmaPulse Auth] Session expired. Redirecting to login.');
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('user');
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         window.location.href = '/login?expired=true';

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { LanguageSelector } from '../../components/LanguageSelector';
+import { ThemeToggleCard } from '../../components/ThemeToggleCard';
 import { PasswordInput } from '../../components/PasswordInput';
 import {
   PasswordStrengthMeter,
@@ -728,6 +729,8 @@ export const PharmacySettings = () => {
               </div>
 
               <div className="space-y-4">
+                <ThemeToggleCard />
+
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
                   <div>
                     <p className="text-xs font-bold text-navy-900">Default Inventory Display</p>

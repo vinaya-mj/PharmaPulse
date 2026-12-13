@@ -10,8 +10,11 @@ import {
   Film,
   Settings,
   ChevronDown,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { useNotifications } from '../context/NotificationContext';
 import { NotificationDrawer } from './NotificationDrawer';
 import { LanguageSelector } from './LanguageSelector';
@@ -69,6 +72,7 @@ const ROUTE_TITLES = {
 
 export const Navbar = ({ sidebarOpen = false, onToggleSidebar }) => {
   const { user, role, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const { unreadCount } = useNotifications();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
@@ -161,6 +165,16 @@ export const Navbar = ({ sidebarOpen = false, onToggleSidebar }) => {
           </button>
 
           <LanguageSelector variant="light" compact={true} />
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="w-9 h-9 inline-flex items-center justify-center text-[#697586] hover:text-[#172B4D] hover:bg-[#F7F9FC] rounded-lg transition-colors cursor-pointer"
+            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {isDark ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4" />}
+          </button>
 
           <button
             type="button"

@@ -87,7 +87,7 @@ export const CustomerDashboard = () => {
             </div>
           </div>
           <h1 className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[#172B4D]">
-            Welcome back, {user?.full_name || 'Patient'}
+            Customer Dashboard
           </h1>
           <p className="text-[14px] text-[#697586] leading-relaxed">
             Search verified pharmacy inventories in real time, compare prices and generic alternatives, and reserve medicines for pickup.

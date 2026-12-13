@@ -160,7 +160,7 @@ export const PharmacyStatusCheck = () => {
       case 'approved':
       case 'verified':
         return {
-          title: 'Licence Approved & Verified! 🎉',
+          title: 'Licence Approved & Verified',
           desc: 'Your statutory government drug licence has been reviewed and verified by the State Drugs Control Administration. Your Pharmacy Owner Dashboard and stock management access are fully unlocked.',
           alertClass: 'bg-emerald-50 text-emerald-950 border-emerald-200',
           nextStep: 'You can now sign in with your registered email and password to start managing medicine batches, sales, and predictive shortage forecasts.',
@@ -176,35 +176,35 @@ export const PharmacyStatusCheck = () => {
         };
       case 'under_review':
         return {
-          title: 'Documents Under Active Regulatory Review ⏳',
+          title: 'Documents Under Active Regulatory Review',
           desc: 'Your application and uploaded statutory licence documents are currently being inspected by the designated state drug regulatory administrator.',
           alertClass: 'bg-blue-50 text-blue-950 border-blue-200',
           nextStep: 'Regulatory reviews are typically processed within 24 to 48 hours. Please check back shortly.',
         };
       case 'additional_docs_required':
         return {
-          title: 'Action Required: Additional Documents Requested ⚠️',
+          title: 'Action Required: Additional Documents Requested',
           desc: 'The regulatory administrator has reviewed your application and requested supplementary or updated documentation before approval can be granted.',
           alertClass: 'bg-amber-50 text-amber-950 border-amber-300',
           nextStep: 'Please review the administrator remarks below and upload the requested document using the form below.',
         };
       case 'rejected':
         return {
-          title: 'Licence Verification Rejected ❌',
+          title: 'Licence Verification Rejected',
           desc: 'Your registration application could not be verified by the drug control administration.',
           alertClass: 'bg-rose-50 text-rose-950 border-rose-200',
           nextStep: 'Please review the official administrative remarks below. You may upload a revised licence document below or contact compliance@pharmapulse.in',
         };
       case 'suspended':
         return {
-          title: 'Pharmacy Account Suspended 🛑',
+          title: 'Pharmacy Account Suspended',
           desc: 'This pharmacy account has been temporarily suspended by regulatory administrators.',
           alertClass: 'bg-rose-50 text-rose-950 border-rose-200',
           nextStep: 'Please contact your state drug control administration for compliance rectification.',
         };
       default:
         return {
-          title: 'Application Queued for Verification ⏱️',
+          title: 'Application Queued for Verification',
           desc: 'Your registration details and government drug licence documents have been securely recorded and queued for state drug control review.',
           alertClass: 'bg-amber-50 text-amber-950 border-amber-200',
           nextStep: 'State drug regulatory administrators review applications in sequence. Once approved, your login access will unlock automatically.',

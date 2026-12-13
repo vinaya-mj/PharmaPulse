@@ -6,13 +6,16 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     try {
-      const saved = localStorage.getItem('user');
+      // Ensure legacy persistent localStorage sessions are cleared on app start
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      const saved = sessionStorage.getItem('user');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
   });
-  const [token, setToken] = useState(() => localStorage.getItem('token') || null);
+  const [token, setToken] = useState(() => sessionStorage.getItem('token') || null);
   const [loading, setLoading] = useState(true);
 
   // Load user profile on mount or when token changes
@@ -25,13 +28,13 @@ export const AuthProvider = ({ children }) => {
           const res = await api.get('/auth/me');
           if (!active) return;
           setUser(res.data);
-          localStorage.setItem('user', JSON.stringify(res.data));
+          sessionStorage.setItem('user', JSON.stringify(res.data));
         } catch (err) {
           if (!active) return;
           if (err.response?.status === 401) {
             logout();
           } else {
-            console.warn('[PharmaPulse Auth] Background profile sync delayed, preserving cached session.');
+            console.warn('[PharmaPulse Auth] Background profile sync delayed, preserving active session.');
           }
         }
       } else {
@@ -45,32 +48,11 @@ export const AuthProvider = ({ children }) => {
     };
   }, [token]);
 
-  // Synchronize auth state across multiple browser tabs
-  useEffect(() => {
-    const handleStorage = (e) => {
-      if (e.key === 'token') {
-        const nextToken = e.newValue || null;
-        setToken(nextToken);
-        if (!nextToken) {
-          setUser(null);
-        }
-      } else if (e.key === 'user') {
-        try {
-          setUser(e.newValue ? JSON.parse(e.newValue) : null);
-        } catch {
-          setUser(null);
-        }
-      }
-    };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
-
   const login = async (email, password, portal = null) => {
     const payload = portal ? { email, password, portal } : { email, password };
     const res = await api.post('/auth/login', payload);
     const { access_token } = res.data;
-    localStorage.setItem('token', access_token);
+    sessionStorage.setItem('token', access_token);
 
     try {
       // Fetch authoritative user details from backend
@@ -79,11 +61,11 @@ export const AuthProvider = ({ children }) => {
       });
       setToken(access_token);
       setUser(userRes.data);
-      localStorage.setItem('user', JSON.stringify(userRes.data));
+      sessionStorage.setItem('user', JSON.stringify(userRes.data));
       return userRes.data;
     } catch (err) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
+      sessionStorage.removeItem('token');
+      sessionStorage.removeItem('user');
       setToken(null);
       setUser(null);
       throw err;
@@ -101,6 +83,8 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setToken(null);
@@ -111,7 +95,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await api.get('/auth/me');
       setUser(res.data);
-      localStorage.setItem('user', JSON.stringify(res.data));
+      sessionStorage.setItem('user', JSON.stringify(res.data));
     } catch (err) {
       console.error('Failed to refresh user:', err);
     }

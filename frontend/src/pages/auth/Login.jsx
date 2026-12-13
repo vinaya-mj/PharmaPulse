@@ -22,6 +22,7 @@ import {
   Check
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import api from '../../api/client';
 import { Logo } from '../../components/Logo';
 import { LanguageSelector } from '../../components/LanguageSelector';
 import { TutorialModal } from '../../components/TutorialModal';
@@ -31,7 +32,7 @@ const PANEL_CONFIGS = {
     id: 'customer',
     name: 'Customer',
     fullTitle: 'Customer Portal',
-    welcomeHeading: 'Welcome to Customer Portal',
+    welcomeHeading: 'Customer Portal Sign In',
     roleTag: 'Patients & Public',
     icon: Users,
     accentColor: 'blue',
@@ -121,7 +122,6 @@ export const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
   const [unapprovedInfo, setUnapprovedInfo] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -131,6 +131,11 @@ export const Login = () => {
   const IconComponent = panelConfig.icon;
   const isWrongPanelWhileLoggedIn =
     isAuthenticated && Boolean(authRole) && Boolean(explicitPanel) && !panelMatchesRole(selectedPanel, authRole);
+
+  // Warm up backend server when login page opens (prevents cold-start timeout on submit)
+  React.useEffect(() => {
+    api.get('/health').catch(() => {});
+  }, []);
 
   // If already logged in and visiting /login (or matching panel), send directly to their authorized dashboard
   React.useEffect(() => {
@@ -192,19 +197,13 @@ export const Login = () => {
       } else if (typeof detail === 'string') {
         setError(detail);
       } else if (!err.response || err.response.status === 404 || err.response.status >= 500) {
-        setError('Unable to reach the PharmaPulse server. Please try again in a moment.');
+        setError('Unable to reach the PharmaPulse server right now. The backend may be waking up — please wait a few seconds and try again.');
       } else {
         setError('Invalid email or password. Please try again.');
       }
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleUseDemo = (demoEmail, demoPassword) => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
-    setError('');
   };
 
   return (
@@ -280,52 +279,8 @@ export const Login = () => {
               </div>
             </div>
 
-            {/* Quick Demo Accounts Pill Box */}
-            <div className="mt-8 pt-6 border-t border-slate-700/60 relative z-10 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  {t('auth.demoCredsTitle', 'Quick Demo Accounts')}
-                </p>
-                <span className="text-[10px] text-emerald-400 font-semibold">1-Click Autofill</span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    handlePanelChange('customer');
-                    handleUseDemo('customer@example.com', 'Customer123!');
-                  }}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left border border-slate-700 transition-colors"
-                >
-                  <p className="font-bold text-slate-200">Customer</p>
-                  <p className="text-[10px] text-slate-400 truncate">customer@example.com</p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    handlePanelChange('pharmacy');
-                    handleUseDemo('pharmacy@example.com', 'Pharmacy123!');
-                  }}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left border border-slate-700 transition-colors"
-                >
-                  <p className="font-bold text-slate-200">Pharmacy Owner</p>
-                  <p className="text-[10px] text-slate-400 truncate">pharmacy@example.com</p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    handlePanelChange('admin');
-                    handleUseDemo('admin@pharmapulse.gov.in', 'StateAdmin123!');
-                  }}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left border border-slate-700 transition-colors"
-                >
-                  <p className="font-bold text-slate-200">State Admin</p>
-                  <p className="text-[10px] text-slate-400 truncate">admin@pharmapulse.gov.in</p>
-                </button>
-              </div>
+            <div className="mt-8 pt-6 border-t border-slate-700/60 text-xs text-slate-300 leading-relaxed">
+              Sign in with your registered PharmaPulse credentials. Sessions automatically require fresh authentication when you reopen your browser.
             </div>
           </div>
 
@@ -502,18 +457,10 @@ export const Login = () => {
                   </div>
                 </div>
 
-                {/* Remember Me */}
-                <div className="flex items-center justify-between text-xs pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                      className="w-4 h-4 rounded text-emerald-600 border-slate-300 focus:ring-emerald-500"
-                    />
-                    <span className="text-slate-600">{t('auth.rememberMe', 'Remember me on this device')}</span>
-                  </label>
-                </div>
+                {/* Session Notice */}
+                <p className="text-[11px] text-slate-500 pt-1">
+                  For your security, you will be asked to sign in again when you reopen your browser.
+                </p>
 
                 {/* Sign In Button */}
                 <button
