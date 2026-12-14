@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import api from '../api/client';
+import i18n from '../i18n/i18n';
 
 const AuthContext = createContext(null);
 
@@ -16,19 +17,39 @@ export const AuthProvider = ({ children }) => {
     }
   });
   const [token, setToken] = useState(() => sessionStorage.getItem('token') || null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(sessionStorage.getItem('token') && !sessionStorage.getItem('user')));
+  const skipNextFetchRef = useRef(false);
 
-  // Load user profile on mount or when token changes
+  const applyUserLanguage = (u) => {
+    if (!u?.id) return;
+    try {
+      const userLang = localStorage.getItem(`pharmapulse_lang_${u.id}`);
+      if (userLang && userLang !== i18n.language) {
+        i18n.changeLanguage(userLang);
+        localStorage.setItem('pharmapulse_lang', userLang);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  // Load user profile on mount or when token changes (skipping redundant fetch right after /auth/login)
   useEffect(() => {
     let active = true;
     const fetchUser = async () => {
+      if (skipNextFetchRef.current) {
+        skipNextFetchRef.current = false;
+        if (active) setLoading(false);
+        return;
+      }
       if (token) {
-        setLoading(true);
+        if (!user) setLoading(true);
         try {
           const res = await api.get('/auth/me');
           if (!active) return;
           setUser(res.data);
           sessionStorage.setItem('user', JSON.stringify(res.data));
+          applyUserLanguage(res.data);
         } catch (err) {
           if (!active) return;
           if (err.response?.status === 401) {
@@ -63,11 +84,14 @@ export const AuthProvider = ({ children }) => {
             headers: { Authorization: `Bearer ${access_token}` },
           })
         ).data;
+      skipNextFetchRef.current = true;
       setToken(access_token);
       setUser(resolvedUser);
       sessionStorage.setItem('user', JSON.stringify(resolvedUser));
+      applyUserLanguage(resolvedUser);
       return resolvedUser;
     } catch (err) {
+      skipNextFetchRef.current = false;
       sessionStorage.removeItem('token');
       sessionStorage.removeItem('user');
       setToken(null);

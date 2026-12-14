@@ -319,6 +319,44 @@ html.dark .recharts-legend-item-text {
 html.dark .recharts-cartesian-grid line {
   stroke: #24324B !important;
 }
+
+/* Additional Dark Mode coverage for translucent white, gray utilities, dividers, and modals */
+html.dark .bg-white\/80,
+html.dark .bg-white\/90,
+html.dark .bg-gray-50,
+html.dark .bg-gray-100 {
+  background-color: #111A2E !important;
+}
+
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700,
+html.dark .text-black {
+  color: #F1F5F9 !important;
+}
+
+html.dark .text-gray-600,
+html.dark .text-gray-500,
+html.dark .text-gray-400 {
+  color: #94A3B8 !important;
+}
+
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #24324B !important;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-white:hover,
+html.dark .hover\:bg-\[\#F7F9FC\]:hover {
+  background-color: #1A2844 !important;
+}
+
+html.dark .hover\:bg-\[\#EDF9F8\]:hover {
+  background-color: rgba(8, 127, 140, 0.25) !important;
+}
 .card-hover:hover {
   transform: translateY(-3px);
   box-shadow: 0 14px 28px -10px rgba(15, 39, 68, 0.12), 0 10px 10px -5px rgba(15, 39, 68, 0.04);

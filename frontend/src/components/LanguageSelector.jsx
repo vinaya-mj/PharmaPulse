@@ -2,9 +2,11 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Globe, Check, ChevronDown } from 'lucide-react';
 import { supportedLanguages } from '../i18n/i18n';
+import { useAuth } from '../context/AuthContext';
 
 export const LanguageSelector = ({ compact = false, variant = 'light' }) => {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -13,6 +15,9 @@ export const LanguageSelector = ({ compact = false, variant = 'light' }) => {
   const handleSelect = (code) => {
     i18n.changeLanguage(code);
     localStorage.setItem('pharmapulse_lang', code);
+    if (user?.id) {
+      localStorage.setItem(`pharmapulse_lang_${user.id}`, code);
+    }
     setIsOpen(false);
   };
 

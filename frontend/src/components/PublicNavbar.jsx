@@ -12,7 +12,6 @@ import {
   HeartHandshake
 } from 'lucide-react';
 import { Logo } from './Logo';
-import { LanguageSelector } from './LanguageSelector';
 import { useAuth } from '../context/AuthContext';
 
 export const PublicNavbar = () => {
@@ -79,8 +78,6 @@ export const PublicNavbar = () => {
 
           {/* Right Header Actions */}
           <div className="hidden sm:flex items-center gap-2.5">
-            <LanguageSelector />
-
             {isAuthenticated ? (
               <Link
                 to={getDashboardLink()}
@@ -111,7 +108,6 @@ export const PublicNavbar = () => {
 
           {/* Mobile Menu Button */}
           <div className="flex items-center gap-2 lg:hidden">
-            <LanguageSelector compact={true} />
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl focus:outline-none"
