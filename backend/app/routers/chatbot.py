@@ -1367,9 +1367,7 @@ async def send_chat_message(
 
     lang_code = (payload.lang or "en").strip().lower()[:2]
     lang_names = {
-        "en": "English", "kn": "Kannada", "hi": "Hindi", "te": "Telugu",
-        "ta": "Tamil", "ml": "Malayalam", "mr": "Marathi", "bn": "Bengali",
-        "gu": "Gujarati", "pa": "Punjabi", "ur": "Urdu",
+        "en": "English", "kn": "Kannada", "hi": "Hindi", "te": "Telugu", "ta": "Tamil",
     }
     lang_name = lang_names.get(lang_code, "English")
 

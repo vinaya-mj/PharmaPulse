@@ -83,14 +83,14 @@ export const CustomerDashboard = () => {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#DDF5EE] border border-[#B5E8DD] rounded-full text-[12px] font-semibold text-[#066671]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#087F8C]" />
-              <span>PharmaPulse Live Pharmacy Stock Network</span>
+              <span>{t('ui.liveNetworkBadge', 'PharmaPulse Live Pharmacy Stock Network')}</span>
             </div>
           </div>
           <h1 className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[#172B4D]">
             {t('menu.dashboard', 'Customer Dashboard')}
           </h1>
           <p className="text-[14px] text-[#697586] leading-relaxed">
-            Search verified pharmacy inventories in real time, compare prices and generic alternatives, and reserve medicines for pickup.
+            {t('ui.dashSubtitle', 'Search verified pharmacy inventories in real time, compare prices and generic alternatives, and reserve medicines for pickup.')}
           </p>
 
           {/* Prominent Search Bar */}
@@ -101,7 +101,7 @@ export const CustomerDashboard = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search any brand, generic formula, or category..."
+                placeholder={t('ui.searchPlaceholder', 'Search any brand, generic formula, or category...')}
                 className="w-full h-11 pl-10 pr-4 bg-[#F7F9FC] focus:bg-white border border-[#E5EAF0] rounded-xl text-[14px] text-[#202938] placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#087F8C]/20 focus:border-[#087F8C] transition-colors"
               />
             </div>
@@ -126,8 +126,8 @@ export const CustomerDashboard = () => {
             <Stethoscope className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-[#172B4D] text-[14px]">Prescription Analyzer</h3>
-            <p className="text-[12px] text-[#697586] mt-0.5">Scan & verify prescriptions</p>
+            <h3 className="font-bold text-[#172B4D] text-[14px]">{t('ui.rxTitle', 'Prescription Analyzer')}</h3>
+            <p className="text-[12px] text-[#697586] mt-0.5">{t('ui.rxSub', 'Scan & verify prescriptions')}</p>
           </div>
         </Link>
 
@@ -139,8 +139,8 @@ export const CustomerDashboard = () => {
             <Search className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-[#172B4D] text-[14px]">Search Medicines</h3>
-            <p className="text-[12px] text-[#697586] mt-0.5">Find live pharmacy stock</p>
+            <h3 className="font-bold text-[#172B4D] text-[14px]">{t('ui.searchTitle', 'Search Medicines')}</h3>
+            <p className="text-[12px] text-[#697586] mt-0.5">{t('ui.searchSub', 'Find live pharmacy stock')}</p>
           </div>
         </Link>
 
@@ -152,8 +152,8 @@ export const CustomerDashboard = () => {
             <MapPin className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-[#172B4D] text-[14px]">Nearby Stores</h3>
-            <p className="text-[12px] text-[#697586] mt-0.5">Licensed partner stores</p>
+            <h3 className="font-bold text-[#172B4D] text-[14px]">{t('ui.nearbyTitle', 'Nearby Stores')}</h3>
+            <p className="text-[12px] text-[#697586] mt-0.5">{t('ui.nearbySub', 'Licensed partner stores')}</p>
           </div>
         </Link>
 
@@ -165,8 +165,8 @@ export const CustomerDashboard = () => {
             <QrCode className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-[#172B4D] text-[14px]">Pickup Holds & QR</h3>
-            <p className="text-[12px] text-[#697586] mt-0.5">Dispensary pickup passes</p>
+            <h3 className="font-bold text-[#172B4D] text-[14px]">{t('ui.pickupTitle', 'Pickup Holds & QR')}</h3>
+            <p className="text-[12px] text-[#697586] mt-0.5">{t('ui.pickupSub', 'Dispensary pickup passes')}</p>
           </div>
         </Link>
       </div>
@@ -179,9 +179,9 @@ export const CustomerDashboard = () => {
               <Pill className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="font-black text-navy-900 text-base">Live Pharmacy Medicine Showcase</h2>
+              <h2 className="font-black text-navy-900 text-base">{t('ui.showcaseTitle', 'Live Pharmacy Medicine Showcase')}</h2>
               <p className="text-xs text-slate-500">
-                Medicines currently stocked across verified partner pharmacies in your district
+                {t('ui.showcaseSub', 'Medicines currently stocked across verified partner pharmacies in your district')}
               </p>
             </div>
           </div>
@@ -189,7 +189,7 @@ export const CustomerDashboard = () => {
             to="/search"
             className="text-xs font-bold text-emerald-600 hover:text-emerald-800 flex items-center gap-1 self-start sm:self-auto"
           >
-            <span>View Full Catalogue ({liveMedicines.length}+)</span>
+            <span>{t('ui.viewFullCatalog', 'View Full Catalogue')} ({liveMedicines.length}+)</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>

@@ -7,12 +7,6 @@ import hiLocale from './locales/hi.js';
 import knLocale from './locales/kn.js';
 import teLocale from './locales/te.js';
 import taLocale from './locales/ta.js';
-import mlLocale from './locales/ml.js';
-import mrLocale from './locales/mr.js';
-import bnLocale from './locales/bn.js';
-import guLocale from './locales/gu.js';
-import paLocale from './locales/pa.js';
-import urLocale from './locales/ur.js';
 
 export const supportedLanguages = [
   { code: 'en', name: 'English', native: 'English' },
@@ -20,12 +14,6 @@ export const supportedLanguages = [
   { code: 'hi', name: 'Hindi', native: 'हिन्दी' },
   { code: 'te', name: 'Telugu', native: 'తెలుగు' },
   { code: 'ta', name: 'Tamil', native: 'தமிழ்' },
-  { code: 'ml', name: 'Malayalam', native: 'മലയാളം' },
-  { code: 'mr', name: 'Marathi', native: 'मराठी' },
-  { code: 'bn', name: 'Bengali', native: 'বাংলা' },
-  { code: 'gu', name: 'Gujarati', native: 'ગુજરાતી' },
-  { code: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ' },
-  { code: 'ur', name: 'Urdu', native: 'اردو', rtl: true },
 ];
 
 // Helper to inject navigation menu compatibility
@@ -205,115 +193,149 @@ const MENU_ENRICHMENTS = {
     panelGuide: 'பேனல் வழிகாட்டி & அம்சங்கள்',
     helpAndSupport: 'உதவி & ஆதரவு',
     enquiryManagement: 'விசாரணை & ஆதரவு மேலாண்மை'
-  },
-  ml: {
-    searchMedicines: 'മരുന്നുകൾ തിരയുക',
-    nearbyPharmacies: 'സമീപത്തുള്ള ഫാർമസികൾ',
-    medicineDetails: 'മരുന്നിന്റെ വിവരങ്ങൾ',
-    priceComparison: 'വില താരതമ്യം',
-    pickupHolds: 'പിക്കപ്പ് ഹോൾഡുകളും QR കോഡുകളും',
-    requestHistory: 'അഭ്യർത്ഥന ചരിത്രം',
-    prescriptionAnalyzer: 'പ്രിസ്ക്രിപ്ഷൻ അനലൈസർ',
-    profile: 'പ്രൊഫൈൽ',
-    platformTutorials: 'വീഡിയോ ട്യൂട്ടോറിയലുകൾ',
-    patientRequests: 'രോഗികളുടെ അഭ്യർത്ഥനകളും QR പിക്കപ്പും',
-    deadStock: 'വിൽക്കാത്ത സ്റ്റോക്ക് കണ്ടെത്തൽ',
-    stockReconciliation: 'സ്റ്റോക്ക് ഒത്തുനോക്കൽ',
-    purchaseOrders: 'സ്മാർട്ട് പർച്ചേസ് ഓർഡറുകൾ',
-    shortageHeatmap: 'ക്ഷാമ സാധ്യത ഹീറ്റ്മാപ്പ്',
-    regionalSupply: 'മേഖലാ വിതരണ വിശകലനം',
-    medicineRecalls: 'മരുന്ന് തിരിച്ചുവിളിക്കൽ',
-    panelGuide: 'പാനൽ ഗൈഡും സവിശേഷതകളും',
-    helpAndSupport: 'സഹായവും പിന്തുണയും',
-    enquiryManagement: 'അന്വേഷണവും പിന്തുണയും'
-  },
-  mr: {
-    searchMedicines: 'औषधे शोधा',
-    nearbyPharmacies: 'जवळच्या फार्मसी',
-    medicineDetails: 'औषध तपशील',
-    priceComparison: 'किंमत तुलना',
-    pickupHolds: 'पिकअप होल्ड्स आणि QR कोड',
-    requestHistory: 'विनंती इतिहास',
-    profile: 'प्रोफाइल',
-    platformTutorials: 'व्हिडिओ ट्यूटोरियल्स',
-    panelGuide: 'पॅनेल मार्गदर्शक आणि वैशिष्ट्ये',
-    helpAndSupport: 'मदत आणि सहाय्य',
-    enquiryManagement: 'चौकशी आणि सहाय्य व्यवस्थापन'
-  },
-  bn: {
-    searchMedicines: 'ওষুধ খুঁজুন',
-    nearbyPharmacies: 'নিকটস্থ ফার্মেসি',
-    medicineDetails: 'ওষুধের বিবরণ',
-    priceComparison: 'মূল্য তুলনা',
-    pickupHolds: 'পিকআপ হোল্ড ও QR কোড',
-    requestHistory: 'অনুরোধের ইতিহাস',
-    profile: 'প্রোফাইল',
-    platformTutorials: 'ভিডিও টিউটোরিয়াল',
-    panelGuide: 'প্যানেল গাইড ও বৈশিষ্ট্য',
-    helpAndSupport: 'সহায়তা ও সাপোর্ট',
-    enquiryManagement: 'অনুসন্ধান ও সহায়তা ব্যবস্থাপনা'
-  },
-  gu: {
-    searchMedicines: 'દવાઓ શોધો',
-    nearbyPharmacies: 'નજીકની ફાર્મસીઓ',
-    medicineDetails: 'દવાની વિગતો',
-    priceComparison: 'કિંમત સરખામણી',
-    pickupHolds: 'પિકઅપ હોલ્ડ્સ અને QR કોડ',
-    requestHistory: 'વિનંતી ઇતિહાસ',
-    profile: 'પ્રોફાઇલ',
-    platformTutorials: 'વિડિયો ટ્યુટોરિયલ્સ',
-    panelGuide: 'પેનલ ગાઇડ અને સુવિધાઓ',
-    helpAndSupport: 'મદદ અને સપોર્ટ',
-    enquiryManagement: 'પૂછપરછ અને સપોર્ટ મેનેજમેન્ટ'
-  },
-  pa: {
-    searchMedicines: 'ਦਵਾਈਆਂ ਖੋਜੋ',
-    nearbyPharmacies: 'ਨੇੜਲੀਆਂ ਫਾਰਮੇਸੀਆਂ',
-    medicineDetails: 'ਦਵਾਈ ਦੇ ਵੇਰਵੇ',
-    priceComparison: 'ਕੀਮਤ ਤੁਲਨਾ',
-    pickupHolds: 'ਪਿਕਅੱਪ ਹੋਲਡ ਅਤੇ QR ਕੋਡ',
-    requestHistory: 'ਬੇਨਤੀ ਇਤਿਹਾਸ',
-    profile: 'ਪ੍ਰੋਫਾਈਲ',
-    platformTutorials: 'ਵੀਡੀਓ ਟਿਊਟੋਰਿਅਲ',
-    panelGuide: 'ਪੈਨਲ ਗਾਈਡ ਅਤੇ ਵਿਸ਼ੇਸ਼ਤਾਵਾਂ',
-    helpAndSupport: 'ਮਦਦ ਅਤੇ ਸਹਾਇਤਾ',
-    enquiryManagement: 'ਪੁੱਛਗਿੱਛ ਅਤੇ ਸਹਾਇਤਾ ਪ੍ਰਬੰਧਨ'
-  },
-  ur: {
-    searchMedicines: 'ادویات تلاش کریں',
-    nearbyPharmacies: 'قریبی فارمیسیاں',
-    medicineDetails: 'دوا کی تفصیلات',
-    priceComparison: 'قیمت کا موازنہ',
-    pickupHolds: 'پک اپ ہولڈز اور QR کوڈز',
-    requestHistory: 'درخواست کی تاریخ',
-    profile: 'پروفائل',
-    platformTutorials: 'ویڈیو ٹیوٹوریلز',
-    panelGuide: 'پینل گائیڈ اور خصوصیات',
-    helpAndSupport: 'مدد اور سپورٹ',
-    enquiryManagement: 'انکوائری اور سپورٹ مینجمنٹ'
   }
 };
 
-const resources = {
-  en: { translation: enrichTranslations(enLocale, MENU_ENRICHMENTS.en) },
-  hi: { translation: enrichTranslations(hiLocale, MENU_ENRICHMENTS.hi) },
-  kn: { translation: enrichTranslations(knLocale, MENU_ENRICHMENTS.kn) },
-  te: { translation: enrichTranslations(teLocale, MENU_ENRICHMENTS.te) },
-  ta: { translation: enrichTranslations(taLocale, MENU_ENRICHMENTS.ta) },
-  ml: { translation: enrichTranslations(mlLocale, MENU_ENRICHMENTS.ml) },
-  mr: { translation: enrichTranslations(mrLocale, MENU_ENRICHMENTS.mr) },
-  bn: { translation: enrichTranslations(bnLocale, MENU_ENRICHMENTS.bn) },
-  gu: { translation: enrichTranslations(guLocale, MENU_ENRICHMENTS.gu) },
-  pa: { translation: enrichTranslations(paLocale, MENU_ENRICHMENTS.pa) },
-  ur: { translation: enrichTranslations(urLocale, MENU_ENRICHMENTS.ur) },
+const UI_PACK = {
+  en: {
+    appearance: 'Appearance Theme',
+    appearanceDesc: 'Switch between Light Mode and Dark Mode across all PharmaPulse panels.',
+    lightMode: 'Light Mode',
+    darkMode: 'Dark Mode',
+    workspace: 'Workspace',
+    navigation: 'Navigation',
+    liveNetworkBadge: 'PharmaPulse Live Pharmacy Stock Network',
+    dashSubtitle: 'Search verified pharmacy inventories in real time, compare prices and generic alternatives, and reserve medicines for pickup.',
+    searchPlaceholder: 'Search Paracetamol, Dolo 650, Amoxicillin...',
+    rxTitle: 'Prescription Analyzer',
+    rxSub: 'Scan & verify prescriptions',
+    searchTitle: 'Search Medicines',
+    searchSub: 'Find live pharmacy stock',
+    nearbyTitle: 'Nearby Stores',
+    nearbySub: 'Licensed partner stores',
+    pickupTitle: 'Pickup Holds & QR',
+    pickupSub: 'Dispensary pickup passes',
+    showcaseTitle: 'Live Pharmacy Medicine Showcase',
+    showcaseSub: 'Medicines currently stocked across verified partner pharmacies in your district',
+    viewFullCatalog: 'View Full Catalogue',
+  },
+  kn: {
+    appearance: 'ಥೀಮ್ ಮತ್ತು ನೋಟ',
+    appearanceDesc: 'ಎಲ್ಲಾ ಫಾರ್ಮಾಪಲ್ಸ್ ಪ್ಯಾನೆಲ್‌ಗಳಲ್ಲಿ ಲೈಟ್ ಮೋಡ್ ಮತ್ತು ಡಾರ್ಕ್ ಮೋಡ್ ನಡುವೆ ಬದಲಾಯಿಸಿ.',
+    lightMode: 'ಲೈಟ್ ಮೋಡ್',
+    darkMode: 'ಡಾರ್ಕ್ ಮೋಡ್',
+    workspace: 'ಕಾರ್ಯಕ್ಷೇತ್ರ',
+    navigation: 'ನ್ಯಾವಿಗೇಷನ್',
+    liveNetworkBadge: 'ಫಾರ್ಮಾಪಲ್ಸ್ ಲೈವ್ ಫಾರ್ಮಸಿ ಸ್ಟಾಕ್ ನೆಟ್‌ವರ್ಕ್',
+    dashSubtitle: 'ನೈಜ ಸಮಯದಲ್ಲಿ ಪರಿಶೀಲಿಸಿದ ಫಾರ್ಮಸಿ ದಾಸ್ತಾನುಗಳನ್ನು ಹುಡುಕಿ, ಬೆಲೆಗಳನ್ನು ಹೋಲಿಕೆ ಮಾಡಿ ಮತ್ತು ಪಿಕಪ್‌ಗಾಗಿ ಔಷಧಿಗಳನ್ನು ಕಾಯ್ದಿರಿಸಿ.',
+    searchPlaceholder: 'ಪ್ಯಾರಸಿಟಮಾಲ್, ಡೋಲೋ 650, ಅಮೋಕ್ಸಿಸಿಲಿನ್ ಹುಡುಕಿ...',
+    rxTitle: 'ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ವಿಶ್ಲೇಷಕ',
+    rxSub: 'ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್ ಸ್ಕ್ಯಾನ್ ಮತ್ತು ಪರಿಶೀಲನೆ',
+    searchTitle: 'ಔಷಧಿಗಳನ್ನು ಹುಡುಕಿ',
+    searchSub: 'ಲೈವ್ ಫಾರ್ಮಸಿ ಸ್ಟಾಕ್ ಹುಡುಕಿ',
+    nearbyTitle: 'ಹತ್ತಿರದ ಮಳಿಗೆಗಳು',
+    nearbySub: 'ಪರವಾನಗಿ ಪಡೆದ ಪಾಲುದಾರ ಮಳಿಗೆಗಳು',
+    pickupTitle: 'ಪಿಕಪ್ ಹೋಲ್ಡ್‌ಗಳು ಮತ್ತು QR',
+    pickupSub: 'ಡಿಸ್ಪೆನ್ಸರಿ ಪಿಕಪ್ ಪಾಸ್‌ಗಳು',
+    showcaseTitle: 'ಲೈವ್ ಫಾರ್ಮಸಿ ಔಷಧಿ ಪ್ರದರ್ಶನ',
+    showcaseSub: 'ನಿಮ್ಮ ಜಿಲ್ಲೆಯ ಪರಿಶೀಲಿಸಿದ ಪಾಲುದಾರ ಫಾರ್ಮಸಿಗಳಲ್ಲಿ ಪ್ರಸ್ತುತ ಲಭ್ಯವಿರುವ ಔಷಧಿಗಳು',
+    viewFullCatalog: 'ಪೂರ್ಣ ಕ್ಯಾಟಲಾಗ್ ವೀಕ್ಷಿಸಿ',
+  },
+  hi: {
+    appearance: 'थीम और रूप',
+    appearanceDesc: 'सभी फार्मापल्स पैनल में लाइट मोड और डार्क मोड के बीच स्विच करें।',
+    lightMode: 'लाइट मोड',
+    darkMode: 'डार्क मोड',
+    workspace: 'कार्यक्षेत्र',
+    navigation: 'नेविगेशन',
+    liveNetworkBadge: 'फार्मापल्स लाइव फार्मेसी स्टॉक नेटवर्क',
+    dashSubtitle: 'रीयल टाइम में सत्यापित फार्मेसी स्टॉक खोजें, कीमतों की तुलना करें और पिकअप के लिए दवाएं आरक्षित करें।',
+    searchPlaceholder: 'पैरासिटामोल, डोलो 650, एमोक्सिसिलिन खोजें...',
+    rxTitle: 'प्रिस्क्रिप्शन विश्लेषक',
+    rxSub: 'प्रिस्क्रिप्शन स्कैन और सत्यापन',
+    searchTitle: 'दवाएं खोजें',
+    searchSub: 'लाइव फार्मेसी स्टॉक खोजें',
+    nearbyTitle: 'निकटतम स्टोर',
+    nearbySub: 'लाइसेंस प्राप्त पार्टनर स्टोर',
+    pickupTitle: 'पिकअप होल्ड एवं क्यूआर',
+    pickupSub: 'डिस्पेंसरी पिकअप पास',
+    showcaseTitle: 'लाइव फार्मेसी दवा शोकेस',
+    showcaseSub: 'आपके जिले की सत्यापित पार्टनर फार्मेसियों में उपलब्ध दवाएं',
+    viewFullCatalog: 'पूरा कैटलॉग देखें',
+  },
+  te: {
+    appearance: 'థీమ్ మరియు రూపురేఖలు',
+    appearanceDesc: 'అన్ని ఫార్మాపల్స్ ప్యానెల్‌లలో లైట్ మోడ్ మరియు డార్క్ మోడ్ మధ్య మారండి.',
+    lightMode: 'లైట్ మోడ్',
+    darkMode: 'డార్క్ మోడ్',
+    workspace: 'వర్క్‌స్పేస్',
+    navigation: 'నావిగేషన్',
+    liveNetworkBadge: 'ఫార్మాపల్స్ లైవ్ ఫార్మసీ స్టాక్ నెట్‌వర్క్',
+    dashSubtitle: 'ధృవీకరించబడిన ఫార్మసీ స్టాక్‌ను రియల్ టైమ్‌లో శోధించండి, ధరలను పోల్చండి మరియు మందులను రిజర్వ్ చేయండి.',
+    searchPlaceholder: 'పారాసిటమాల్, డోలో 650, అమోక్సిసిలిన్ శోధించండి...',
+    rxTitle: 'ప్రిస్క్రిప్షన్ విశ్లేషకుడు',
+    rxSub: 'ప్రిస్క్రిప్షన్ స్కాన్ & ధృవీకరణ',
+    searchTitle: 'మందులను శోధించండి',
+    searchSub: 'లైవ్ ఫార్మసీ స్టాక్ కనుగొనండి',
+    nearbyTitle: 'సమీప స్టోర్లు',
+    nearbySub: 'లైసెన్స్ పొందిన భాగస్వామ్య స్టోర్లు',
+    pickupTitle: 'పికప్ హోల్డ్స్ & QR',
+    pickupSub: 'డిస్పెన్సరీ పికప్ పాస్‌లు',
+    showcaseTitle: 'లైవ్ ఫార్మసీ మెడిసిన్ షోకేస్',
+    showcaseSub: 'మీ జిల్లాలోని ధృవీకరించబడిన ఫార్మసీలలో ప్రస్తుతం అందుబాటులో ఉన్న మందులు',
+    viewFullCatalog: 'పూర్తి కేటలాగ్ చూడండి',
+  },
+  ta: {
+    appearance: 'தீம் மற்றும் தோற்றம்',
+    appearanceDesc: 'அனைத்து பார்மாபல்ஸ் பேனல்களிலும் லைட் மோட் மற்றும் டார்க் மோட் இடையே மாறவும்.',
+    lightMode: 'லைட் மோட்',
+    darkMode: 'டார்க் மோட்',
+    workspace: 'பணியிடம்',
+    navigation: 'வழிசெலுத்தல்',
+    liveNetworkBadge: 'பார்மாபல்ஸ் நேரலை மருந்தக இருப்பு நெட்வொர்க்',
+    dashSubtitle: 'சரிபார்க்கப்பட்ட மருந்தக இருப்புகளைத் தேடுங்கள், விலைகளை ஒப்பிடுங்கள் மற்றும் மருந்துகளை முன்பதிவு செய்யுங்கள்.',
+    searchPlaceholder: 'பாராசிட்டமால், டோலோ 650, அமோக்ஸிசிலின் தேடுங்கள்...',
+    rxTitle: 'மருந்துச்சீட்டு பகுப்பாய்வி',
+    rxSub: 'மருந்துச்சீட்டை ஸ்கேன் செய்து சரிபார்க்கவும்',
+    searchTitle: 'மருந்துகளைத் தேடுங்கள்',
+    searchSub: 'நேரலை மருந்தக இருப்பைக் கண்டறியவும்',
+    nearbyTitle: 'அருகிலுள்ள கடைகள்',
+    nearbySub: 'உரிமம் பெற்ற கூட்டாளர் கடைகள்',
+    pickupTitle: 'பிக்கப் ஹோல்ட்ஸ் & QR',
+    pickupSub: 'மருந்தக பிக்கப் பாஸ்கள்',
+    showcaseTitle: 'நேரலை மருந்தக மருந்து காட்சி',
+    showcaseSub: 'உங்கள் மாவட்டத்தில் உள்ள சரிபார்க்கப்பட்ட மருந்தகங்களில் தற்போது உள்ள மருந்துகள்',
+    viewFullCatalog: 'முழு பட்டியலைப் பார்க்கவும்',
+  },
 };
+
+const resources = {
+  en: { translation: { ...enrichTranslations(enLocale, MENU_ENRICHMENTS.en), ui: UI_PACK.en } },
+  kn: { translation: { ...enrichTranslations(knLocale, MENU_ENRICHMENTS.kn), ui: UI_PACK.kn } },
+  hi: { translation: { ...enrichTranslations(hiLocale, MENU_ENRICHMENTS.hi), ui: UI_PACK.hi } },
+  te: { translation: { ...enrichTranslations(teLocale, MENU_ENRICHMENTS.te), ui: UI_PACK.te } },
+  ta: { translation: { ...enrichTranslations(taLocale, MENU_ENRICHMENTS.ta), ui: UI_PACK.ta } },
+};
+
+const ALLOWED_LANGS = new Set(['en', 'kn', 'hi', 'te', 'ta']);
 
 const syncDocumentDirection = (lng) => {
   if (typeof document === 'undefined') return;
   const code = String(lng || 'en').slice(0, 2).toLowerCase();
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ur' ? 'rtl' : 'ltr';
+  const normalized = ALLOWED_LANGS.has(code) ? code : 'en';
+  document.documentElement.lang = normalized;
+  document.documentElement.dir = 'ltr';
 };
+
+// Ensure any previously saved non-5-language code falls back cleanly to English
+try {
+  const saved = localStorage.getItem('pharmapulse_lang');
+  if (saved && !ALLOWED_LANGS.has(saved.slice(0, 2).toLowerCase())) {
+    localStorage.setItem('pharmapulse_lang', 'en');
+  }
+} catch {
+  // Ignore storage restrictions
+}
 
 i18n
   .use(LanguageDetector)
@@ -321,7 +343,7 @@ i18n
   .init({
     resources,
     fallbackLng: 'en',
-    supportedLngs: ['en', 'kn', 'hi', 'te', 'ta', 'ml', 'mr', 'bn', 'gu', 'pa', 'ur'],
+    supportedLngs: ['en', 'kn', 'hi', 'te', 'ta'],
     interpolation: {
       escapeValue: false,
     },

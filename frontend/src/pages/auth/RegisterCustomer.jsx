@@ -145,11 +145,11 @@ export const RegisterCustomer = () => {
           <form noValidate className="space-y-4" onSubmit={handleSubmit}>
             {/* Full Name */}
             <div>
-              <label className="block text-xs font-bold text-[#172B4D] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[#172B4D] dark:text-slate-100 uppercase tracking-wider mb-1.5">
                 FULL NAME <span className="text-rose-500">*</span>
               </label>
               <div className="relative rounded-xl">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 dark:text-slate-400 pointer-events-none">
                   <User className="w-4 h-4" />
                 </div>
                 <input
@@ -158,7 +158,7 @@ export const RegisterCustomer = () => {
                   value={form.full_name}
                   onChange={(e) => setForm({ ...form, full_name: e.target.value })}
                   onBlur={() => setForm((prev) => ({ ...prev, full_name: prev.full_name.trim() }))}
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#087F8C] focus:bg-white transition-all"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-white dark:bg-[#0B1220] border border-slate-300 dark:border-slate-600 rounded-xl text-sm font-medium text-[#172B4D] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#087F8C] focus:border-[#087F8C] transition-all"
                   placeholder="Enter your full name"
                 />
               </div>
@@ -171,11 +171,11 @@ export const RegisterCustomer = () => {
 
             {/* Email Address */}
             <div>
-              <label className="block text-xs font-bold text-[#172B4D] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[#172B4D] dark:text-slate-100 uppercase tracking-wider mb-1.5">
                 EMAIL ADDRESS <span className="text-rose-500">*</span>
               </label>
               <div className="relative rounded-xl">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 dark:text-slate-400 pointer-events-none">
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
@@ -184,7 +184,7 @@ export const RegisterCustomer = () => {
                   disabled={Boolean(verificationToken)}
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value.trimStart() })}
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#087F8C] focus:bg-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-white dark:bg-[#0B1220] border border-slate-300 dark:border-slate-600 rounded-xl text-sm font-medium text-[#172B4D] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#087F8C] focus:border-[#087F8C] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                   placeholder="abc@gmail.com"
                 />
               </div>
@@ -204,11 +204,11 @@ export const RegisterCustomer = () => {
 
             {/* Mobile Number */}
             <div>
-              <label className="block text-xs font-bold text-[#172B4D] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[#172B4D] dark:text-slate-100 uppercase tracking-wider mb-1.5">
                 MOBILE NUMBER <span className="text-rose-500">*</span>
               </label>
-              <div className="flex rounded-xl overflow-hidden border border-slate-200 bg-slate-50 focus-within:ring-2 focus-within:ring-[#087F8C] focus-within:bg-white transition-all">
-                <div className="inline-flex items-center gap-1.5 px-3 bg-slate-100 border-r border-slate-200 text-xs font-bold text-[#172B4D] select-none shrink-0">
+              <div className="flex rounded-xl overflow-hidden border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1220] focus-within:ring-2 focus-within:ring-[#087F8C] focus-within:border-[#087F8C] transition-all">
+                <div className="inline-flex items-center gap-1.5 px-3.5 bg-slate-100 dark:bg-slate-800 border-r border-slate-300 dark:border-slate-600 text-xs font-bold text-[#172B4D] dark:text-slate-100 select-none shrink-0">
                   <Phone className="w-3.5 h-3.5 text-[#087F8C]" />
                   <span>+91</span>
                 </div>
@@ -222,7 +222,7 @@ export const RegisterCustomer = () => {
                     const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
                     setForm({ ...form, phone: digits });
                   }}
-                  className="w-full px-3.5 py-2.5 bg-transparent text-sm font-medium focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-transparent text-sm font-medium text-[#172B4D] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                   placeholder="eg : 9876543210"
                 />
               </div>
@@ -269,16 +269,8 @@ export const RegisterCustomer = () => {
 
             <button
               type="submit"
-              disabled={
-                loading ||
-                !verificationToken ||
-                !isStrong ||
-                !passwordsMatch ||
-                !/^[6-9]\d{9}$/.test(form.phone) ||
-                form.full_name.trim().length < 2 ||
-                /^[\d\s\-_.]+$/.test(form.full_name.trim())
-              }
-              className="w-full mt-2 py-3 px-4 border border-transparent rounded-xl shadow-md text-sm font-bold text-white bg-[#087F8C] hover:bg-[#066B76] focus:outline-none focus:ring-2 focus:ring-[#087F8C] flex justify-center items-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={loading}
+              className="w-full mt-2 py-3 px-4 border border-transparent rounded-xl shadow-md text-sm font-bold text-white bg-[#087F8C] hover:bg-[#066B76] focus:outline-none focus:ring-2 focus:ring-[#087F8C] flex justify-center items-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {loading ? (
                 <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

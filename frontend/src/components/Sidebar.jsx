@@ -179,7 +179,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
         {/* Portal Role & Store Pill */}
         <div className="px-4 py-3 border-b border-[#E5EAF0] bg-[#FAFCFF]">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium text-[#697586]">Workspace</span>
+            <span className="text-[11px] font-medium text-[#697586]">{t('ui.workspace', 'Workspace')}</span>
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#DDF5EE] text-[#066671] border border-[#B5E8DD]">
               {portalLabel}
             </span>
@@ -201,7 +201,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
         {/* Scrollable Navigation Links */}
         <nav className="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto">
           <div className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#697586]">
-            Navigation
+            {t('ui.navigation', 'Navigation')}
           </div>
 
           {menuItems.map((item) => {
