@@ -1061,3 +1061,124 @@ def test_customer_ai_health_assistant_safety_and_inventory(client: TestClient):
                     mc[settings.MONGODB_DB_NAME]["chat_conversations"].delete_many({"id": {"$in": list(set(created_conv_ids))}})
                 finally:
                     mc.close()
+
+
+def test_pharmacy_additional_document_resubmission_workflow(client: TestClient):
+    import uuid
+    import hashlib
+    from app.db.mongodb import MongoDBManager
+
+    admin_tok = _login(client, "admin@example.com", "ChangeMe123")
+    admin_h = {"Authorization": f"Bearer {admin_tok}"}
+
+    test_email = f"amrita.resubmit.{uuid.uuid4().hex[:8]}@meds.in"
+    test_dl = f"KA-AMRITA-{uuid.uuid4().hex[:6].upper()}"
+    test_token = f"verify-tok-{uuid.uuid4().hex}"
+    initial_png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDRinitial-png-bytes"
+    new_pdf = b"%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n"
+
+    # Insert verified OTP token directly into active DB
+    import asyncio
+    async def _seed_otp():
+        await MongoDBManager._ensure_connected()
+        await MongoDBManager.db["email_verifications"].insert_one({
+            "id": 999800 + int(uuid.uuid4().int % 90000),
+            "email": test_email,
+            "purpose": "registration",
+            "otp_hash": "test-hash-for-resubmit",
+            "verification_token": test_token,
+            "is_verified": True,
+            "attempts": 0,
+            "expires_at": "2099-01-01T00:00:00+00:00",
+            "created_at": "2026-01-01T00:00:00+00:00",
+        })
+    asyncio.run(_seed_otp())
+
+    created_pid = None
+    created_uid = None
+    try:
+        reg = client.post(
+            "/api/auth/register/pharmacy",
+            data={
+                "full_name": "Amrita Pharmacy Owner",
+                "email": test_email,
+                "phone": "9876543210",
+                "password": "StrongPassword@123",
+                "verification_token": test_token,
+                "pharmacy_name": "Amrita Care Pharmacy",
+                "drug_license_no": test_dl,
+                "address": "100ft Road, Indiranagar",
+                "city": "Bengaluru",
+                "contact_phone": "9876543210",
+            },
+            files={"license_document": ("initial_dl.png", io.BytesIO(initial_png), "image/png")},
+        )
+        assert reg.status_code == 201, reg.text
+        created_pid = reg.json()["pharmacy_id"]
+
+        # Admin requests additional documents
+        req_docs = client.post(
+            f"/api/admin/pharmacies/{created_pid}/verify",
+            json={
+                "status": "additional_docs_required",
+                "admin_notes": "Please resend the pharmacy license documents",
+            },
+            headers=admin_h,
+        )
+        assert req_docs.status_code == 200
+
+        # Invalid file format rejected (400)
+        bad_ext = client.post(
+            f"/api/auth/pharmacies/{created_pid}/resubmit-document",
+            data={"notes": "wrong ext"},
+            files={"license_document": ("notes.txt", io.BytesIO(b"hello"), "text/plain")},
+        )
+        assert bad_ext.status_code == 400
+
+        # Empty file rejected (400)
+        empty_f = client.post(
+            f"/api/auth/pharmacies/{created_pid}/resubmit-document",
+            data={"notes": "empty"},
+            files={"license_document": ("empty.pdf", io.BytesIO(b""), "application/pdf")},
+        )
+        assert empty_f.status_code == 400
+
+        # Valid PDF resubmission ("NEW-DL-AMRITA.pdf", remarks "yes done sir")
+        resub = client.post(
+            f"/api/auth/pharmacies/{created_pid}/resubmit-document",
+            data={"notes": "yes done sir"},
+            files={"license_document": ("NEW-DL-AMRITA.pdf", io.BytesIO(new_pdf), "application/pdf")},
+        )
+        assert resub.status_code == 200, resub.text
+        assert resub.json()["pharmacy"]["status"] == "under_review"
+        assert resub.json()["pharmacy"]["license_doc_name"] == "NEW-DL-AMRITA.pdf"
+
+        # Admin sees updated document, preserved previous_documents, and remarks (never auto-approved)
+        detail = client.get(f"/api/admin/pharmacies/{created_pid}", headers=admin_h)
+        assert detail.status_code == 200
+        d = detail.json()
+        created_uid = d["owner"]["id"] if d.get("owner") else None
+        assert d["status"] == "under_review"
+        assert d["license_doc_name"] == "NEW-DL-AMRITA.pdf"
+        assert d["last_resubmission_notes"] == "yes done sir"
+        assert len(d["previous_documents"]) >= 1
+
+        # Admin preview & download return exact NEW-DL-AMRITA.pdf bytes
+        prev = client.get(f"/api/admin/pharmacies/{created_pid}/license-document", headers=admin_h)
+        assert prev.status_code == 200
+        assert prev.content == new_pdf
+
+        dl = client.get(f"/api/admin/pharmacies/{created_pid}/license-document?download=true", headers=admin_h)
+        assert dl.status_code == 200
+        assert "NEW-DL-AMRITA.pdf" in dl.headers.get("content-disposition", "")
+        assert hashlib.sha256(dl.content).hexdigest() == hashlib.sha256(new_pdf).hexdigest()
+    finally:
+        async def _cleanup():
+            await MongoDBManager._ensure_connected()
+            if created_pid is not None:
+                await MongoDBManager.db["pharmacies"].delete_many({"id": created_pid})
+                await MongoDBManager.db["audit_logs"].delete_many({"entity_id": created_pid, "entity": "pharmacy"})
+            if created_uid is not None:
+                await MongoDBManager.db["users"].delete_many({"id": created_uid})
+            await MongoDBManager.db["email_verifications"].delete_many({"email": test_email})
+        asyncio.run(_cleanup())

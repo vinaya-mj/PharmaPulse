@@ -619,6 +619,7 @@ async def register_pharmacy(
         "latitude": lat_val,
         "longitude": lng_val,
         "contact_phone": clean_contact_phone or clean_phone,
+        "supplier_lead_time_days": 3,
         "status": "pending_verification",
         "verification_history": [
             {
@@ -786,6 +787,19 @@ async def resubmit_pharmacy_document(
     old_status = pharmacy.get("status")
     new_doc_path = f"gridfs://{storage_meta['license_doc_file_id']}"
 
+    # Preserve previously submitted document metadata in previous_documents
+    prev_docs = list(pharmacy.get("previous_documents") or [])
+    if pharmacy.get("license_doc_name") or pharmacy.get("license_doc_gridfs_id") or pharmacy.get("license_doc_path"):
+        prev_docs.append({
+            "filename": pharmacy.get("license_doc_name"),
+            "license_doc_file_id": pharmacy.get("license_doc_file_id"),
+            "license_doc_gridfs_id": pharmacy.get("license_doc_gridfs_id"),
+            "license_doc_storage": pharmacy.get("license_doc_storage"),
+            "license_doc_path": pharmacy.get("license_doc_path"),
+            "uploaded_at": pharmacy.get("license_doc_uploaded_at") or pharmacy.get("created_at"),
+        })
+
+    clean_notes = notes.strip() if notes else "Updated licence document submitted by applicant for review."
     history = normalize_history(pharmacy.get("verification_history"))
     history.append({
         "from_status": old_status,
@@ -793,7 +807,7 @@ async def resubmit_pharmacy_document(
         "timestamp": now.isoformat(),
         "action": "document_resubmitted",
         "filename": filename,
-        "notes": notes.strip() if notes else "Updated licence document submitted by applicant for review.",
+        "notes": clean_notes,
     })
 
     await db["pharmacies"].update_one(
@@ -801,6 +815,9 @@ async def resubmit_pharmacy_document(
         {"$set": {
             "license_doc_path": new_doc_path,
             **storage_meta,
+            "previous_documents": prev_docs,
+            "last_resubmission_notes": clean_notes,
+            "last_resubmitted_at": now.isoformat(),
             "status": "under_review",
             "verification_history": history,
         }}

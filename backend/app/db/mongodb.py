@@ -189,15 +189,42 @@ class SQLiteCollection:
         res = await self.find(query).to_list()
         return len(res)
 
+    def _ensure_table_and_cols(self, cursor, keys) -> tuple[list[str], list]:
+        cursor.execute(f"PRAGMA table_info({self.table_name})")
+        info = cursor.fetchall()
+        cols = [r["name"] for r in info]
+        if not cols:
+            cursor.execute(f"CREATE TABLE IF NOT EXISTS {self.table_name} (id INTEGER PRIMARY KEY AUTOINCREMENT)")
+            cols = ["id"]
+            cursor.execute(f"PRAGMA table_info({self.table_name})")
+            info = cursor.fetchall()
+        for k in keys:
+            if k != "_id" and k not in cols and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", str(k)):
+                try:
+                    cursor.execute(f"ALTER TABLE {self.table_name} ADD COLUMN {k} TEXT")
+                    cols.append(k)
+                except Exception:
+                    pass
+        return cols, info
+
     async def insert_one(self, doc: dict) -> Any:
         conn = self._get_conn()
         try:
             cursor = conn.cursor()
-            # Ensure table columns exist
-            cursor.execute(f"PRAGMA table_info({self.table_name})")
-            cols = [r["name"] for r in cursor.fetchall()]
+            cols, info = self._ensure_table_and_cols(cursor, doc.keys())
 
             data = {k: self._serialize_val(v) for k, v in doc.items() if k != "_id" and k in cols}
+            # Supply safe defaults for any legacy SQLite NOT NULL columns omitted by MongoDB-style documents
+            for r in info:
+                cname = r["name"]
+                if r["notnull"] == 1 and r["dflt_value"] is None and r["pk"] == 0 and cname not in data:
+                    ctype = str(r["type"] or "").upper()
+                    if "INT" in ctype or "BOOL" in ctype:
+                        data[cname] = 0
+                    elif "REAL" in ctype or "FLOA" in ctype or "NUM" in ctype:
+                        data[cname] = 0.0
+                    else:
+                        data[cname] = ""
             if not data:
                 class InsertResult:
                     def __init__(self, iid):
@@ -223,8 +250,6 @@ class SQLiteCollection:
         modified_count = 0
         try:
             cursor = conn.cursor()
-            cursor.execute(f"PRAGMA table_info({self.table_name})")
-            cols = [r["name"] for r in cursor.fetchall()]
 
             if matched:
                 new_doc = dict(matched)
@@ -233,6 +258,7 @@ class SQLiteCollection:
                 if "$inc" in update:
                     for ik, iv in update["$inc"].items():
                         new_doc[ik] = (new_doc.get(ik) or 0) + iv
+                cols, _ = self._ensure_table_and_cols(cursor, new_doc.keys())
 
                 set_clauses = []
                 set_vals = []
@@ -251,6 +277,7 @@ class SQLiteCollection:
                 doc_to_insert = dict(filter_query)
                 if "$set" in update:
                     doc_to_insert.update(update["$set"])
+                cols, _ = self._ensure_table_and_cols(cursor, doc_to_insert.keys())
                 data = {k: self._serialize_val(v) for k, v in doc_to_insert.items() if k in cols and k != "_id"}
                 if data:
                     col_names = ", ".join(data.keys())

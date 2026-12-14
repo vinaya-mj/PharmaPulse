@@ -32,8 +32,16 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    if (config.data instanceof FormData && (!config.timeout || config.timeout === 60000)) {
-      config.timeout = 180000; // 3 minutes for large PDF/image OCR & document uploads
+    if (config.data instanceof FormData) {
+      // Let the browser/Axios set multipart/form-data with the exact boundary automatically
+      if (config.headers && typeof config.headers.delete === 'function') {
+        config.headers.delete('Content-Type');
+      } else if (config.headers) {
+        delete config.headers['Content-Type'];
+      }
+      if (!config.timeout || config.timeout === 60000) {
+        config.timeout = 180000; // 3 minutes for large PDF/image OCR & document uploads
+      }
     }
     return config;
   },

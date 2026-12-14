@@ -61,6 +61,7 @@ export const PharmacyStatusCheck = () => {
   const [resubmitFile, setResubmitFile] = useState(null);
   const [resubmitNotes, setResubmitNotes] = useState('');
   const [resubmitLoading, setResubmitLoading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [resubmitError, setResubmitError] = useState('');
   const [resubmitSuccess, setResubmitSuccess] = useState('');
 
@@ -96,19 +97,28 @@ export const PharmacyStatusCheck = () => {
   }, [initialQuery]);
 
   const handleFileChange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     setResubmitError('');
+    setResubmitSuccess('');
     if (!file) return;
 
-    const allowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
-    if (!allowed.includes(file.type)) {
-      setResubmitError('Invalid format. Please upload a PDF, JPG, or PNG document.');
+    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    const allowedExts = ['pdf', 'jpg', 'jpeg', 'png'];
+    if (!allowedTypes.includes(file.type) && !allowedExts.includes(ext)) {
+      setResubmitError('Unsupported document format. Please select a PDF, JPG, or PNG file.');
+      setResubmitFile(null);
+      return;
+    }
+
+    if (file.size === 0) {
+      setResubmitError('The selected document file is empty.');
       setResubmitFile(null);
       return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      setResubmitError('File exceeds 10MB limit. Please upload a compressed document.');
+      setResubmitError('File exceeds the 10 MB limit. Please upload a compressed PDF or image.');
       setResubmitFile(null);
       return;
     }
@@ -118,13 +128,14 @@ export const PharmacyStatusCheck = () => {
 
   const handleResubmit = async (e) => {
     e.preventDefault();
-    if (!statusData?.pharmacy_id) return;
+    if (resubmitLoading || !statusData?.pharmacy_id) return;
     if (!resubmitFile) {
-      setResubmitError('Please select a valid document file to upload.');
+      setResubmitError('Please select a valid PDF, JPG, or PNG document to upload.');
       return;
     }
 
     setResubmitLoading(true);
+    setUploadProgress(0);
     setResubmitError('');
     setResubmitSuccess('');
 
@@ -135,21 +146,38 @@ export const PharmacyStatusCheck = () => {
         formData.append('notes', resubmitNotes.trim());
       }
 
-      const res = await axios.post(
-        `/api/auth/pharmacies/${statusData.pharmacy_id}/resubmit-document`,
+      const res = await api.post(
+        `/auth/pharmacies/${statusData.pharmacy_id}/resubmit-document`,
         formData,
         {
-          headers: { 'Content-Type': 'multipart/form-data' },
+          onUploadProgress: (progressEvent) => {
+            if (progressEvent.total) {
+              const pct = Math.min(99, Math.round((progressEvent.loaded * 100) / progressEvent.total));
+              setUploadProgress(pct);
+            }
+          },
         }
       );
 
-      setResubmitSuccess(res.data.message || 'Updated licence document submitted successfully.');
+      setUploadProgress(100);
+      setResubmitSuccess(res.data?.message || 'Document submitted successfully for administrator review.');
       setResubmitFile(null);
       setResubmitNotes('');
-      // Refresh status after resubmission
-      fetchStatus(query);
+      await fetchStatus(query || statusData.drug_license_no);
     } catch (err) {
-      setResubmitError(err.response?.data?.detail || 'Failed to submit document. Please try again.');
+      const status = err.response?.status;
+      const detail = err.response?.data?.detail;
+      if (!err.response) {
+        setResubmitError('Unable to connect to the server. Please check your internet connection and try again.');
+      } else if (status === 401) {
+        setResubmitError('Authentication expired. Please refresh or sign in again.');
+      } else if (status === 413) {
+        setResubmitError('File exceeds the 10 MB limit.');
+      } else if (status >= 500) {
+        setResubmitError(typeof detail === 'string' ? detail : 'Document storage failed on the server. Please try again.');
+      } else {
+        setResubmitError(typeof detail === 'string' ? detail : 'Document submission failed. Please verify the file and try again.');
+      }
     } finally {
       setResubmitLoading(false);
     }
@@ -355,6 +383,13 @@ export const PharmacyStatusCheck = () => {
                   Upload a clear scanned copy of your Form 20/21, registered pharmacist certificate, or renewal endorsement (PDF, JPG, PNG up to 10MB).
                 </p>
 
+                {(statusData.admin_notes || statusData.rejection_reason) && (
+                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
+                    <span className="font-bold block">Administrator Request / Reason:</span>
+                    <span className="mt-0.5 block">{statusData.admin_notes || statusData.rejection_reason}</span>
+                  </div>
+                )}
+
                 {resubmitSuccess && (
                   <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-xl flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
@@ -377,10 +412,34 @@ export const PharmacyStatusCheck = () => {
                     <input
                       type="file"
                       accept=".pdf,.jpg,.jpeg,.png"
-                      required
                       onChange={handleFileChange}
-                      className="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
+                      className="w-full text-xs text-slate-600 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
                     />
+                    {resubmitFile && (
+                      <div className="mt-2 px-3 py-2 bg-white border border-emerald-200 rounded-xl flex items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <FileText className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span className="font-bold text-navy-900 truncate">{resubmitFile.name}</span>
+                        </div>
+                        <span className="text-[11px] text-slate-500 shrink-0">
+                          {(resubmitFile.size / (1024 * 1024)).toFixed(2)} MB
+                        </span>
+                      </div>
+                    )}
+                    {resubmitLoading && uploadProgress > 0 && (
+                      <div className="mt-2 space-y-1">
+                        <div className="flex justify-between text-[11px] font-semibold text-emerald-700">
+                          <span>Uploading document...</span>
+                          <span>{uploadProgress}%</span>
+                        </div>
+                        <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-emerald-600 transition-all duration-200"
+                            style={{ width: `${uploadProgress}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div>

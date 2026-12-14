@@ -19,7 +19,7 @@ import {
   Clock,
   Info
 } from 'lucide-react';
-import axios from 'axios';
+import api from '../../api/client';
 import { Logo } from '../../components/Logo';
 import { LanguageSelector } from '../../components/LanguageSelector';
 import { PasswordInput } from '../../components/PasswordInput';
@@ -154,9 +154,7 @@ export const RegisterPharmacy = () => {
       formData.append('verification_token', verificationToken);
       formData.append('license_document', documentFile);
 
-      const res = await axios.post('/api/auth/register/pharmacy', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const res = await api.post('/auth/register/pharmacy', formData);
 
       setSuccessResponse(res.data);
     } catch (err) {

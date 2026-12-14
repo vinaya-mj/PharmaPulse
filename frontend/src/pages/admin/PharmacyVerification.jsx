@@ -468,6 +468,17 @@ export const PharmacyVerification = () => {
                       </div>
                     )}
 
+                    {p.last_resubmission_notes && (
+                      <div className="text-[11px] text-emerald-900 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+                        <strong>Owner Resubmission Remarks:</strong> {p.last_resubmission_notes}
+                        {p.last_resubmitted_at && (
+                          <span className="ml-2 text-emerald-700">
+                            ({new Date(p.last_resubmitted_at).toLocaleString()})
+                          </span>
+                        )}
+                      </div>
+                    )}
+
                     {p.rejection_reason && (
                       <div className="text-[11px] text-rose-800 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200 font-medium">
                         <strong>Directive / Reason:</strong> {p.rejection_reason}
