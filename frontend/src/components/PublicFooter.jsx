@@ -10,7 +10,6 @@ import {
   Heart,
   ExternalLink
 } from 'lucide-react';
-import { LanguageSelector } from './LanguageSelector';
 import { Logo } from './Logo';
 
 export const PublicFooter = () => {
@@ -36,13 +35,6 @@ export const PublicFooter = () => {
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
               {t('landing.heroDesc', 'PharmaPulse helps customers find medicines, pharmacies manage inventory, and administrators monitor medicine availability through intelligent AI-powered technology.')}
             </p>
-
-            <div className="pt-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
-                {t('language', 'Language')}
-              </p>
-              <LanguageSelector variant="dark" />
-            </div>
           </div>
 
           {/* Quick Links */}

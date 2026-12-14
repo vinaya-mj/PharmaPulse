@@ -17,7 +17,6 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useNotifications } from '../context/NotificationContext';
 import { NotificationDrawer } from './NotificationDrawer';
-import { LanguageSelector } from './LanguageSelector';
 import { Logo } from './Logo';
 import { TutorialModal } from './TutorialModal';
 
@@ -214,8 +213,6 @@ export const Navbar = ({ sidebarOpen = false, onToggleSidebar }) => {
             <Film className="w-3.5 h-3.5 text-[#087F8C]" />
             <span>Tutorials</span>
           </button>
-
-          <LanguageSelector variant="light" compact={true} />
 
           <button
             type="button"

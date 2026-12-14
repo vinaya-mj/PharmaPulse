@@ -148,7 +148,7 @@ export const CustomerDashboard = () => {
           to="/customer/nearby"
           className="bg-white p-4 sm:p-5 rounded-xl border border-[#E5EAF0] shadow-[0_1px_2px_rgba(23,43,77,0.04)] hover:border-[#087F8C]/50 transition-colors group flex flex-col justify-between"
         >
-          <div className="w-10 h-10 rounded-lg bg-[#EEF2F8] flex items-center justify-center text-[#172B4D] mb-3">
+          <div className="w-10 h-10 rounded-lg bg-[#EEF2F8] dark:bg-slate-800 flex items-center justify-center text-[#172B4D] dark:text-[#5EEAD4] mb-3">
             <MapPin className="w-5 h-5" />
           </div>
           <div>
@@ -161,7 +161,7 @@ export const CustomerDashboard = () => {
           to="/my-requests"
           className="bg-white p-4 sm:p-5 rounded-xl border border-[#E5EAF0] shadow-[0_1px_2px_rgba(23,43,77,0.04)] hover:border-[#087F8C]/50 transition-colors group flex flex-col justify-between"
         >
-          <div className="w-10 h-10 rounded-lg bg-[#EEF2F8] flex items-center justify-center text-[#172B4D] mb-3">
+          <div className="w-10 h-10 rounded-lg bg-[#EEF2F8] dark:bg-slate-800 flex items-center justify-center text-[#172B4D] dark:text-[#5EEAD4] mb-3">
             <QrCode className="w-5 h-5" />
           </div>
           <div>

@@ -942,8 +942,13 @@ async def login(data: LoginRequest, db = Depends(get_mongo_db)):
         except Exception:
             pass
 
-    if not user or not user.get("is_active", True) or not verify_password(data.password, user.get("password_hash", "")):
-        await log_action(db, user["id"] if user else None, "login_failed", "user", user["id"] if user else None)
+    pw_ok = bool(
+        user
+        and user.get("is_active", True)
+        and await asyncio.to_thread(verify_password, data.password, user.get("password_hash", ""))
+    )
+    if not pw_ok:
+        asyncio.create_task(log_action(db, user["id"] if user else None, "login_failed", "user", user["id"] if user else None))
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
 
     # Validate selected login portal against the user's actual database role

@@ -446,6 +446,11 @@ class MongoDBManager:
                 "serverSelectionTimeoutMS": 4000,
                 "connectTimeoutMS": 5000,
                 "socketTimeoutMS": 10000,
+                "maxPoolSize": 150,
+                "minPoolSize": 10,
+                "maxIdleTimeMS": 45000,
+                "retryWrites": True,
+                "retryReads": True,
             }
             try:
                 import certifi

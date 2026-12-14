@@ -36,16 +36,40 @@ export const RegisterCustomer = () => {
   const [verificationToken, setVerificationToken] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const passwordsMatch = form.password && confirmPassword && form.password === confirmPassword;
   const isStrong = isPasswordStrong(form.password);
+  const cleanName = form.full_name.trim();
+  const isNameValid =
+    cleanName.length >= 2 &&
+    !/^[\d\s\-_.]+$/.test(cleanName) &&
+    /[A-Za-z\u00C0-\u024F\u0900-\u0D7F]/.test(cleanName);
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+  const isPhoneValid = /^[6-9]\d{9}$/.test(form.phone);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitted(true);
     setError('');
+
+    if (!isNameValid) {
+      setError('Please enter a valid full name (at least 2 letters, not numbers only).');
+      return;
+    }
+
+    if (!isEmailValid) {
+      setError('Please enter a valid email address.');
+      return;
+    }
 
     if (!verificationToken) {
       setError('Please verify your email address with the 6-digit verification code first.');
+      return;
+    }
+
+    if (!isPhoneValid) {
+      setError('Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.');
       return;
     }
 
@@ -118,7 +142,7 @@ export const RegisterCustomer = () => {
             </div>
           )}
 
-          <form className="space-y-4" onSubmit={handleSubmit}>
+          <form noValidate className="space-y-4" onSubmit={handleSubmit}>
             {/* Full Name */}
             <div>
               <label className="block text-xs font-bold text-[#172B4D] uppercase tracking-wider mb-1.5">
@@ -138,10 +162,7 @@ export const RegisterCustomer = () => {
                   placeholder="Enter your full name"
                 />
               </div>
-              {form.full_name.trim().length > 0 &&
-                (form.full_name.trim().length < 2 ||
-                  /^[\d\s\-_.]+$/.test(form.full_name.trim()) ||
-                  !/[A-Za-z\u00C0-\u024F\u0900-\u0D7F]/.test(form.full_name.trim())) && (
+              {(submitted || form.full_name.trim().length > 0) && !isNameValid && (
                   <p className="text-[11px] font-semibold text-rose-600 mt-1">
                     Please enter a valid personal name (letters required, cannot be numbers only).
                   </p>
@@ -167,7 +188,7 @@ export const RegisterCustomer = () => {
                   placeholder="abc@gmail.com"
                 />
               </div>
-              {form.email.trim().length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) && (
+              {(submitted || form.email.trim().length > 0) && !isEmailValid && (
                 <p className="text-[11px] font-semibold text-rose-600 mt-1">
                   Please enter a valid email address (any legitimate email provider is supported).
                 </p>
@@ -205,7 +226,7 @@ export const RegisterCustomer = () => {
                   placeholder="eg : 9876543210"
                 />
               </div>
-              {form.phone.length > 0 && !/^[6-9]\d{9}$/.test(form.phone) && (
+              {(submitted || form.phone.length > 0) && !isPhoneValid && (
                 <p className="text-[11px] font-semibold text-rose-600 mt-1">
                   Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.
                 </p>

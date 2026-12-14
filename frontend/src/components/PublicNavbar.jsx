@@ -9,15 +9,20 @@ import {
   LayoutDashboard,
   Search,
   Sparkles,
-  HeartHandshake
+  HeartHandshake,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { Logo } from './Logo';
+import { LanguageSelector } from './LanguageSelector';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 export const PublicNavbar = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const { isAuthenticated, role } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const getDashboardLink = () => {
@@ -77,7 +82,17 @@ export const PublicNavbar = () => {
           </nav>
 
           {/* Right Header Actions */}
-          <div className="hidden sm:flex items-center gap-2.5">
+          <div className="hidden lg:flex items-center gap-2.5">
+            <LanguageSelector compact={true} />
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-9 h-9 inline-flex items-center justify-center text-[#697586] hover:text-[#172B4D] bg-white hover:bg-[#F7F9FC] border border-[#E5EAF0] rounded-lg transition-colors cursor-pointer"
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {isDark ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4" />}
+            </button>
             {isAuthenticated ? (
               <Link
                 to={getDashboardLink()}
@@ -108,6 +123,16 @@ export const PublicNavbar = () => {
 
           {/* Mobile Menu Button */}
           <div className="flex items-center gap-2 lg:hidden">
+            <LanguageSelector compact={true} />
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-9 h-9 inline-flex items-center justify-center text-[#697586] hover:text-[#172B4D] bg-white hover:bg-[#F7F9FC] border border-[#E5EAF0] rounded-lg transition-colors cursor-pointer"
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {isDark ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4" />}
+            </button>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl focus:outline-none"

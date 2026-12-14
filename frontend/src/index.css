@@ -237,7 +237,8 @@ html.dark .bg-indigo-50 {
 }
 
 html.dark .bg-slate-200,
-html.dark .bg-slate-100\/80 {
+html.dark .bg-slate-100\/80,
+html.dark .bg-\[\#EEF2F8\] {
   background-color: #1E293B !important;
 }
 
